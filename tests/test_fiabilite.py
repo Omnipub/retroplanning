@@ -30,7 +30,7 @@ def _webhook(client, type_, objet):  # noqa: F811
 def _souscrire(client, email, numero, plan):  # noqa: F811
     assert _webhook(client, "checkout.session.completed", {
         "id": f"cs_{numero}", "mode": "subscription", "customer_email": email,
-        "customer": f"cus_{numero}", "subscription": f"sub_{numero}", "metadata": {"plan": plan},
+        "customer": f"cus_{numero}", "subscription": f"sub_{numero}", "metadata": {"site": "retroplanning.eu", "type": "subscription", "plan": plan},
     }).status_code == 200
 
 
@@ -71,7 +71,7 @@ def test_telechargement_refuse_avant_paiement(client):  # noqa: F811
 def test_onglet_ferme_apres_paiement_email_envoye_une_seule_fois(client):  # noqa: F811
     _, token = _commander(client)
     evenement = {"id": "cs_9", "mode": "payment", "payment_status": "paid", "amount_total": 240,
-                 "customer_email": "client@example.com", "metadata": {"token": token}}
+                 "customer_email": "client@example.com", "metadata": {"site": "retroplanning.eu", "type": "one_time", "token": token}}
     with patch("app.send_order_confirmation_email") as email:
         assert _webhook(client, "checkout.session.completed", evenement).status_code == 200
         assert _webhook(client, "checkout.session.completed", evenement).status_code == 200
@@ -177,3 +177,25 @@ def test_identite_legale_complete(client):  # noqa: F811
     for valeur in ("SARL", "45 734,71 €", "Montpellier 432 764 785", "FR01 432 764 785", "Sylvain Lombardi"):
         assert valeur in mentions
     assert "CM2C" in client.get("/cgv").get_data(as_text=True)
+
+
+def test_paiements_des_autres_sites_ignores(app_module, client):  # noqa: F811
+    from models_billing import Customer, OneTimePayment
+    from billing import concerne_ce_site
+
+    tshirt = {"id": "cs_t", "mode": "payment", "payment_status": "paid", "amount_total": 2490, "customer_email": "x@example.com",
+              "metadata": {"order_number": "TDM-1", "site": "T-shirt du moment"}}
+    assert _webhook(client, "checkout.session.completed", tshirt).status_code == 200
+    assert _webhook(client, "checkout.session.completed", {**tshirt, "id": "cs_u", "mode": "subscription", "metadata": {}}).status_code == 200
+    with app_module.app.app_context():
+        assert OneTimePayment.query.count() == 0 and Customer.query.count() == 0
+    # Paiement commence avant la mise a jour, sans repere "site".
+    assert concerne_ce_site({"metadata": {"type": "one_time", "token": "a"}})
+
+
+def test_chaque_paiement_porte_le_nom_du_site(client):  # noqa: F811
+    session = SimpleNamespace(url="https://checkout.stripe.com/x")
+    with patch("billing.stripe.checkout.Session.create", return_value=session) as create:
+        client.post("/checkout", data=_checkout_payload("client@example.com"))
+    params = create.call_args.kwargs
+    assert params["metadata"]["site"] == params["payment_intent_data"]["metadata"]["site"] == "retroplanning.eu"

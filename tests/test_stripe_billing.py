@@ -115,7 +115,7 @@ class TestWebhookCreatesSubscription:
                     "customer_email": email,
                     "customer": "cus_test_webhook123",
                     "mode": "subscription",
-                    "metadata": {"plan": "starter_10"},
+                    "metadata": {"type": "subscription", "plan": "starter_10"},
                     "subscription": "sub_test_webhook123",
                 }
             },
