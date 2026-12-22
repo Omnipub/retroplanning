@@ -4,6 +4,7 @@
 # avant de payer est donc exactement ce qu'il telecharge.
 
 import base64
+import functools
 import io
 import os
 import re
@@ -236,16 +237,22 @@ def png(planning):
     return _octets(_image(planning, 3).resize((3200, 1800), Image.LANCZOS), format="PNG", dpi=(240, 240))
 
 
-def apercu(planning):
-    """Apercu gratuit : petite taille et filigrane, impropre a l'usage final."""
-    image = _image(planning, 1).resize((1200, 675), Image.LANCZOS).convert("RGBA")
+@functools.lru_cache(maxsize=1)
+def _filigrane():
+    """Toujours identique : dessine une seule fois. Le recalculer a chaque apercu
+    prenait les trois quarts du temps (3 s sur un petit serveur)."""
     marque = Image.new("RGBA", (2000, 2000), (0, 0, 0, 0))
     d = ImageDraw.Draw(marque)
     for ligne, y in enumerate(range(0, 2000, 150)):
         for x in range(-300 + 210 * (ligne % 2), 2000, 420):
             d.text((x, y), "APERÇU", font=police(52, True), fill=(100, 116, 139, 62))
-    marque = marque.rotate(24, resample=Image.BICUBIC).crop((400, 660, 1600, 1335))
-    return _octets(Image.alpha_composite(image, marque).convert("RGB"), format="PNG")
+    return marque.rotate(24, resample=Image.BICUBIC).crop((400, 660, 1600, 1335))
+
+
+def apercu(planning):
+    """Apercu gratuit : petite taille et filigrane, impropre a l'usage final."""
+    image = _image(planning, 1).resize((1200, 675), Image.LANCZOS).convert("RGBA")
+    return _octets(Image.alpha_composite(image, _filigrane()).convert("RGB"), format="PNG")
 
 
 def pdf(planning):
