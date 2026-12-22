@@ -30,7 +30,10 @@ TEST_ENV = {
     "STRIPE_PRICE_ID_UNLIMITED": "price_test_unlimited",
 }
 
-APP_MODULES = ["app", "billing", "routes_billing", "models_billing", "email_verification"]
+APP_MODULES = [
+    "app", "billing", "routes_billing", "models_billing", "email_verification",
+    "orders", "suivi", "routes_legal",
+]
 
 
 @pytest.fixture()
@@ -48,7 +51,6 @@ def app_module(tmp_path, monkeypatch):
 
     import app as imported_app
 
-    monkeypatch.setattr(imported_app, "ORDERS_FILE", str(tmp_path / "orders.json"))
     imported_app.app.config["TESTING"] = True
     yield imported_app
 
@@ -92,6 +94,7 @@ def _checkout_payload(email):
         "label1": "Etape 1",
         "date1": "2026-08-01",
         "date_event": "2026-08-15",
+        "cgv": "oui",
     }
 
 
@@ -187,10 +190,16 @@ class TestQuotaBlocksEleventhGeneration:
                 "/checkout", data=_checkout_payload(email), follow_redirects=False
             )
 
-        mock_create.assert_called_once()
-        location = response.headers["Location"]
-        assert location == fake_session.url
-        assert "abonne=1" not in location
+            # Quota epuise : on explique d'abord, sans envoyer payer d'office.
+            mock_create.assert_not_called()
+            body = response.get_data(as_text=True)
+            assert response.status_code == 200 and "10 rétroplannings du mois" in body
+
+            # Le paiement a l'acte ne part que si l'abonne le choisit.
+            token = body.split('name="token" value="')[1].split('"')[0]
+            response = client.post("/checkout/hors-quota", data={"token": token})
+            mock_create.assert_called_once()
+            assert response.headers["Location"] == fake_session.url
 
 
 class TestNonSubscriberChargedViaStripe:
@@ -401,9 +410,10 @@ class TestSubscriberConfirmationQuota:
                 response = client.post("/checkout", data=_checkout_payload(email))
                 token = parse_qs(urlparse(response.headers["Location"]).query)["token"][0]
                 # Simule une commande dont la verification email a reussi.
-                order = app_module.get_order(token)
-                order["access_verified"] = True
-                app_module.save_order(token, order)
+                with app_module.app.app_context():
+                    order = app_module.get_order(token)
+                    order["access_verified"] = True
+                    app_module.save_order(token, order)
 
                 for _ in range(3):
                     result = client.get(f"/success?token={token}&abonne=1")
@@ -557,7 +567,8 @@ class TestSubscriberEmailVerification:
         assert response.status_code == 200
         assert "Télécharger mon Rétroplanning" in response.get_data(as_text=True)
 
-        order = app_module.get_order(token)
+        with app_module.app.app_context():
+            order = app_module.get_order(token)
         assert order["paid"] is True
         assert order["access_verified"] is True
 
@@ -875,7 +886,7 @@ class TestSitemapModificationDates:
         assert response.status_code == 200
         root = ET.fromstring(response.data)
         ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
-        assert len(root.findall('s:url', ns)) == 7
+        assert len(root.findall('s:url', ns)) == 10
         # Les pages statiques n'affichent que des dates fixes, renseignees a la
         # main dans STATIC_PAGES_LASTMOD -- jamais la date du jour de consultation.
         from app import SITE_URL, STATIC_PAGES_LASTMOD

@@ -1,0 +1,15 @@
+{% with titre="Mentions légales", chemin="/mentions-legales", noindex=false %}{% include "_page_simple_debut.html" %}{% endwith %}
+<h2 class="text-lg font-bold text-slate-800 mt-8 mb-2">Éditeur du site</h2>
+<p>{{ entreprise.nom }}{% if entreprise.forme_juridique %}, {{ entreprise.forme_juridique }}{% endif %}{% if entreprise.capital %} au capital de {{ entreprise.capital }}{% endif %}<br>
+{{ entreprise.adresse }}, {{ entreprise.cp }} {{ entreprise.ville }}, France<br>
+SIRET : {{ entreprise.siret }}
+{% if entreprise.rcs %}<br>RCS : {{ entreprise.rcs }}{% endif %}
+{% if entreprise.tva %}<br>TVA intracommunautaire : {{ entreprise.tva }}{% endif %}
+<br>Téléphone : {{ entreprise.telephone_affichage }}<br>
+Email : <a class="underline" href="mailto:{{ contact_email_obfuscated }}">{{ contact_email_obfuscated }}</a></p>
+{% if entreprise.directeur_publication %}<h2 class="text-lg font-bold text-slate-800 mt-8 mb-2">Directeur de la publication</h2><p>{{ entreprise.directeur_publication }}</p>{% endif %}
+<h2 class="text-lg font-bold text-slate-800 mt-8 mb-2">Hébergeur</h2>
+<p>{{ hebergeur.nom }}<br>{{ hebergeur.adresse }}{% if hebergeur.telephone %}<br>Téléphone : {{ hebergeur.telephone }}{% endif %}<br>{{ hebergeur.site }}</p>
+<h2 class="text-lg font-bold text-slate-800 mt-8 mb-2">Propriété intellectuelle</h2>
+<p>Les textes, visuels et le code du site appartiennent à l'éditeur ou à leurs auteurs. Les rétroplannings que vous créez vous appartiennent : vous pouvez les utiliser et les diffuser librement, y compris auprès de vos clients.</p>
+{% include "_page_simple_fin.html" %}

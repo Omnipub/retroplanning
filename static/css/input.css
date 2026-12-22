@@ -1,3 +1,12 @@
+/* Police servie depuis le site : aucun appel a Google Fonts. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/static/fonts/inter-latin-wght-normal.woff2') format('woff2');
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -8,6 +17,10 @@
    uniquement la ou ils sont modifies dynamiquement par le JS de
    personnalisation (formulaire de generation, apercu des couleurs choisies
    par le client). */
+@layer base {
+  body { font-family: Inter, sans-serif; }
+}
+
 @layer components {
   .brand-text {
     color: #3F8078;

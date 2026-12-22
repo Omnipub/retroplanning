@@ -1,16 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    {% if ga_id %}  
-<!-- Google tag (gtag.js) -->  
-<script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_id }}"></script>  
-<script>  
-  window.dataLayer = window.dataLayer || [];  
-  function gtag(){dataLayer.push(arguments);}  
-  gtag('js', new Date());  
-  gtag('config', '{{ ga_id }}');  
-</script>  
-{% endif %}
     <meta charset="UTF-8">
     <title>Paiement annulé</title>
     <meta name="robots" content="noindex, follow">
@@ -25,5 +15,7 @@
             ↩️ Retour au formulaire
         </a>
     </div>
+{% include "_legal_links.html" %}
+{% include "_mesure.html" %}
 </body>
 </html>

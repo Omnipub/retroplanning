@@ -1,0 +1,68 @@
+{# Consentement Google Analytics + compteurs anonymes (voir suivi.py). GA n'est
+   charge qu'apres accord ; le refus est aussi simple que l'acceptation. #}
+{% if ga_id %}
+<div id="bandeau-cookies" hidden role="dialog" aria-label="Choix des cookies"
+     style="position:fixed;left:16px;right:16px;bottom:16px;z-index:50;max-width:560px;background:#fff;color:#334155;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 10px 30px rgb(0 0 0/.18);padding:16px;font-size:14px;line-height:1.5;text-align:left">
+<p>Avec votre accord, Google Analytics nous aide à comprendre comment le site est utilisé. Refuser ne change rien à votre navigation. <a href="/confidentialite" style="text-decoration:underline">En savoir plus</a></p>
+<div style="display:flex;gap:10px;margin-top:12px">
+<button type="button" data-cookies="non" style="flex:1;padding:10px;border-radius:999px;font-weight:700;background:#e2e8f0;color:#1e293b">Refuser</button>
+<button type="button" data-cookies="oui" style="flex:1;padding:10px;border-radius:999px;font-weight:700;background:#e2e8f0;color:#1e293b">Accepter</button>
+</div></div>
+{% endif %}
+<script>
+(function () {
+  var DUREE = 180 * 24 * 3600 * 1000, GA = {{ (ga_id or '')|tojson }};
+  function choix() {
+    try { var c = JSON.parse(localStorage.getItem('cookies-mesure')); return c && Date.now() - c.le < DUREE ? c.ok : null; }
+    catch (e) { return null; }
+  }
+  // Adresse transmise a Google sans les jetons de commande ; seuls les utm restent.
+  function adresse() {
+    var utm = new URLSearchParams();
+    new URLSearchParams(location.search).forEach(function (v, k) { if (k.indexOf('utm_') === 0) utm.set(k, v); });
+    var q = utm.toString();
+    return location.origin + location.pathname.replace(/[0-9a-f]{24,}/g, '-') + (q ? '?' + q : '');
+  }
+  var charge = false, attente = [];
+  function charger() {
+    if (charge || !GA) return; charge = true;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag('js', new Date());
+    gtag('config', GA, { page_location: adresse() });
+    var s = document.createElement('script'); s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA; document.head.appendChild(s);
+    attente.forEach(function (e) { gtag('event', e[0], e[1] || {}); }); attente = [];
+  }
+  window.suivre = function (nom, params) { if (charge) gtag('event', nom, params || {}); else attente.push([nom, params]); };
+  window.compter = function (evenement, source) {
+    var d = new FormData(); d.append('e', evenement); d.append('s', source || '');
+    if (navigator.sendBeacon) navigator.sendBeacon('/suivi', d);
+  };
+  var bandeau = document.getElementById('bandeau-cookies'), c = choix();
+  if (c) charger(); else if (c === null && bandeau) bandeau.hidden = false;
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cookies]');
+    if (b) {
+      var ok = b.dataset.cookies === 'oui';
+      try { localStorage.setItem('cookies-mesure', JSON.stringify({ ok: ok, le: Date.now() })); } catch (err) {}
+      bandeau.hidden = true;
+      if (ok) charger();
+      else {
+        document.cookie.split(';').forEach(function (k) {
+          var n = k.split('=')[0].trim();
+          if (n.indexOf('_ga') === 0) ['', '; domain=.' + location.hostname.replace(/^www\./, '')].forEach(function (dom) {
+            document.cookie = n + '=; max-age=0; path=/' + dom;
+          });
+        });
+        if (charge) location.reload();
+      }
+    }
+    if (e.target.closest('[data-gerer-cookies]') && bandeau) bandeau.hidden = false;
+  });
+  // Arrivee depuis l'exterieur : on compte la visite et sa provenance.
+  var origine = ''; try { origine = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+  var utm = new URLSearchParams(location.search).get('utm_source');
+  if (origine !== location.hostname && origine !== 'checkout.stripe.com') compter('visite', utm || origine.replace(/^www\./, ''));
+})();
+</script>

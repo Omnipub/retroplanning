@@ -1,0 +1,20 @@
+{% with titre="Politique de confidentialité", chemin="/confidentialite", noindex=false %}{% include "_page_simple_debut.html" %}{% endwith %}
+<p class="text-sm text-slate-500">Mise à jour le {{ legal_last_update }}</p>
+<h2 class="text-lg font-bold text-slate-800 mt-8 mb-2">Responsable du traitement</h2>
+<p>{{ entreprise.nom }}, {{ entreprise.adresse }}, {{ entreprise.cp }} {{ entreprise.ville }} — <a class="underline" href="mailto:{{ contact_email_obfuscated }}">{{ contact_email_obfuscated }}</a></p>
+<h2 class="text-lg font-bold text-slate-800 mt-8 mb-2">Données utilisées et durée de conservation</h2>
+<ul class="list-disc ml-5 space-y-2">
+<li><strong>Votre commande</strong> (email, contenu du rétroplanning, coordonnées du pied de page) : nécessaire pour vous fournir le service. Conservée 12 mois si elle est payée, 30 jours sinon.</li>
+<li><strong>Votre abonnement et vos paiements</strong> (email, identifiant client Stripe, formule, factures) : exécution du contrat et obligations comptables. Les factures sont conservées 10 ans.</li>
+<li><strong>Codes de vérification par email</strong> : pour protéger l'accès à votre abonnement. Un code est valable 15 minutes.</li>
+<li><strong>Vos messages</strong> : pour vous répondre.</li>
+<li><strong>Compteurs de fréquentation</strong> : nombre de visites par jour et par provenance, sans cookie, sans adresse IP et sans identifiant.</li>
+<li><strong>Google Analytics</strong> : uniquement si vous l'acceptez.</li></ul>
+<p class="mt-2">Les champs obligatoires sont signalés : sans eux, nous ne pouvons pas fournir le rétroplanning.</p>
+<h2 class="text-lg font-bold text-slate-800 mt-8 mb-2">Prestataires</h2>
+<p>{{ hebergeur.nom }} (hébergement), Supabase (base de données), Stripe (paiement), Resend (envoi des emails), Limova (assistant de discussion de la page d'accueil) et, avec votre accord, Google (mesure d'audience). Certains sont établis aux États-Unis ; ces transferts sont encadrés par les garanties prévues par le RGPD. Nous ne vendons aucune donnée.</p>
+<h2 class="text-lg font-bold text-slate-800 mt-8 mb-2">Cookies</h2>
+<p>Un cookie de sécurité mémorise pendant 30 jours que votre email d'abonné a été vérifié. Les cookies de Google Analytics ne sont déposés qu'avec votre accord, valable 6 mois.{% if ga_id %} <button type="button" class="underline" data-gerer-cookies>Modifier mon choix</button>{% endif %}</p>
+<h2 class="text-lg font-bold text-slate-800 mt-8 mb-2">Vos droits</h2>
+<p>Vous pouvez demander l'accès à vos données, leur rectification, leur effacement, leur portabilité ou la limitation de leur traitement, vous y opposer et retirer votre consentement à tout moment, en écrivant à <a class="underline" href="mailto:{{ contact_email_obfuscated }}">{{ contact_email_obfuscated }}</a>. Vous pouvez aussi saisir la CNIL (cnil.fr).</p>
+{% include "_page_simple_fin.html" %}

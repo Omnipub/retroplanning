@@ -7,15 +7,16 @@ import os
 
 import stripe
 from billing import (
-    create_one_time_checkout,
     create_subscription_checkout,
     create_customer_portal_session,
     get_access_status,
     get_checkout_session,
+    find_customer,
     handle_webhook_event,
+    has_running_subscription,
+    normalize_email,
     _sget,
 )
-from models_billing import Customer
 from email_verification import (
     cookie_confirms_email,
     create_and_send_code,
@@ -46,20 +47,6 @@ def tarifs():
 # Lancement des paiements
 # ---------------------------------------------------------------------------
 
-@billing_bp.route("/checkout/unique", methods=["POST"])
-def checkout_unique():
-    email = request.form.get("email")
-    if not email:
-        return jsonify({"error": "Email requis"}), 400
-
-    checkout_session = create_one_time_checkout(
-        email=email,
-        success_url=SITE_URL + "/paiement/succes",
-        cancel_url=SITE_URL + "/tarifs",
-    )
-    return redirect(checkout_session.url, code=303)
-
-
 def _start_subscription_checkout(email, plan):
     checkout_session = create_subscription_checkout(
         email=email,
@@ -75,12 +62,12 @@ def checkout_abonnement(plan):
     if plan not in ("starter_10", "illimite"):
         return jsonify({"error": "Plan inconnu"}), 400
 
-    email = request.form.get("email", "").strip()
+    email = normalize_email(request.form.get("email"))
     if not email:
         return jsonify({"error": "Email requis"}), 400
 
     status = get_access_status(email)
-    if status["allowed"]:
+    if has_running_subscription(email):
         # Deja un abonnement actif pour cet email : ne jamais creer une deuxieme
         # session Stripe (mode subscription cree systematiquement un nouveau
         # Customer + une nouvelle souscription independante -- ce serait un second
@@ -88,7 +75,7 @@ def checkout_abonnement(plan):
         # la gestion de compte existante (le portail Stripe gere le changement de
         # plan sur l'abonnement en cours).
         return render_template(
-            "abonnement_existant.html", email=email, plan_actuel=status["plan"]
+            "abonnement_existant.html", email=email, plan_actuel=status["plan"] or find_customer(email).subscription.plan
         ), 409
 
     # Avant d'envoyer la personne payer sur Stripe : prouver qu'elle possede bien
@@ -143,9 +130,9 @@ def verifier_abonnement():
     # email (deux onglets, code demande deux fois...), ne jamais creer une seconde
     # souscription Stripe -- meme logique qu'a l'entree du flux.
     status = get_access_status(email)
-    if status["allowed"]:
+    if has_running_subscription(email):
         return render_template(
-            "abonnement_existant.html", email=email, plan_actuel=status["plan"]
+            "abonnement_existant.html", email=email, plan_actuel=status["plan"] or find_customer(email).subscription.plan
         ), 409
 
     response = _start_subscription_checkout(email, plan)
@@ -182,8 +169,8 @@ def mon_compte():
     if request.method == "GET":
         return render_template("mon_compte.html", error=None)
 
-    email = request.form.get("email", "").strip()
-    customer = Customer.query.filter_by(email=email).first() if email else None
+    email = normalize_email(request.form.get("email"))
+    customer = find_customer(email) if email else None
     if not customer:
         return render_template(
             "mon_compte.html",

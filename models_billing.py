@@ -18,12 +18,23 @@ class Customer(db.Model):
     stripe_customer_id = db.Column(db.String(255), unique=True, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
-    subscription = db.relationship(
-        "Subscription", backref="customer", uselist=False, cascade="all, delete-orphan"
+    subscriptions = db.relationship(
+        "Subscription", backref="customer", cascade="all, delete-orphan",
+        order_by="Subscription.id",
     )
     usage_records = db.relationship(
         "UsageRecord", backref="customer", cascade="all, delete-orphan"
     )
+
+    @property
+    def subscription(self):
+        """Abonnement a prendre en compte : l'actif s'il y en a un, sinon le plus
+        recent. Un client qui se reabonne a plusieurs lignes (l'ancienne resiliee
+        et la nouvelle) ; ne lire que la premiere lui refusait l'acces."""
+        for subscription in reversed(self.subscriptions):
+            if subscription.is_active():
+                return subscription
+        return self.subscriptions[-1] if self.subscriptions else None
 
 
 class Subscription(db.Model):
@@ -44,6 +55,11 @@ class Subscription(db.Model):
 
     def is_active(self):
         return self.status in ("active", "trialing")
+
+    def is_running(self):
+        """Encore facturable chez Stripe (y compris paiement en retard) : interdit
+        d'en creer un second en parallele."""
+        return self.status in ("active", "trialing", "past_due", "unpaid")
 
 
 class UsageRecord(db.Model):

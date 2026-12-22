@@ -1,0 +1,5 @@
+{% with titre=titre, chemin="", noindex=true %}{% include "_page_simple_debut.html" %}{% endwith %}
+<p>{{ texte }}</p>
+{% if retour %}<p class="mt-6"><a href="javascript:history.back()" class="inline-block bg-teal-600 text-white font-bold py-3 px-6 rounded-full">Revenir au formulaire</a></p>{% endif %}
+<p class="mt-6 text-sm">Contact : <a class="underline" href="mailto:{{ contact_email_obfuscated }}">{{ contact_email_obfuscated }}</a></p>
+{% include "_page_simple_fin.html" %}
