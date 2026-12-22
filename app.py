@@ -6,6 +6,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
 from datetime import datetime, timezone
 from flask_sqlalchemy import SQLAlchemy
+import io
 import os
 import uuid
 import json
@@ -40,6 +41,14 @@ ENTREPRISE = {
     "telephone": "+33499136333",
     "telephone_affichage": "04 99 13 63 33",
     "siret": "432 764 785 00023",
+    # Mentions legales : a completer par l'editeur. Tant qu'une valeur vaut None,
+    # la page n'affiche pas la ligne (jamais de donnee inventee).
+    "forme_juridique": "SARL",
+    "capital": None,
+    "rcs": None,
+    "tva": None,
+    "directeur_publication": None,
+    "mediateur": None,  # nom + site du mediateur de la consommation
 }
 
 # Profils reseaux sociaux officiels de la marque (footer + schema Organization/
@@ -82,11 +91,16 @@ from routes_billing import billing_bp  # noqa: E402
 app.register_blueprint(billing_bp)
 # Acces direct au generateur pour un email d'abonne actif (bypass paiement) :
 # voir routes_billing.check_access_or_redirect / billing.get_access_status / billing.record_usage
-from routes_billing import check_access_or_redirect # noqa: E402
+from routes_billing import check_access_or_redirect, has_running_subscription # noqa: E402
 from billing import record_usage, create_one_time_checkout, get_checkout_session, get_invoice_url_for_session, _sget # noqa: E402
 from routes_billing import SITE_URL as BILLING_SITE_URL # noqa: E402
 # Verification qu'un email saisi est bien possede par la personne (OTP) : voir
 # email_verification.py -- protege le bypass paiement abonne sur /checkout.
+from orders import claim_confirmation, get_order, save_order  # noqa: E402
+from suivi import compter, statistiques, suivi_bp  # noqa: E402
+from routes_legal import legal_bp  # noqa: E402
+app.register_blueprint(suivi_bp)
+app.register_blueprint(legal_bp)
 from email_verification import (  # noqa: E402
     create_and_send_code,
     verify_code,
@@ -96,8 +110,6 @@ from email_verification import (  # noqa: E402
 # Email de confirmation apres generation reussie (lien d'acces + instructions,
 # pas seulement la facture) : voir notifications.py.
 from notifications import send_order_confirmation_email  # noqa: E402
-
-ORDERS_FILE = "/tmp/orders.json"
 
 HOME_FAQS = [
     {
@@ -300,27 +312,9 @@ def is_admin():
     return bool(session.get("admin"))
 
 
-def load_orders():
-    if not os.path.exists(ORDERS_FILE):
-        return {}
-    with open(ORDERS_FILE, "r", encoding="utf-8") as file:
-        return json.load(file)
-
-
-def save_order(token, data):
-    orders = load_orders()
-    orders[token] = data
-    with open(ORDERS_FILE, "w", encoding="utf-8") as file:
-        json.dump(orders, file)
-
-
-def get_order(token):
-    return load_orders().get(token)
-
-
 def get_steps_from_form(form):
     steps = []
-    for index in range(1, 5):
+    for index in range(1, 7):
         label = form.get(f"label{index}", "").strip()
         date_value = form.get(f"date{index}", "").strip()
         if label and date_value:
@@ -345,7 +339,23 @@ def get_steps_from_form(form):
     return sorted(steps, key=lambda item: item["date"])
 
 
+HEX_COLOR = re.compile(r"^#[0-9A-Fa-f]{6}$")
+
+
+def clean_color(value, default):
+    value = (value or "").strip()
+    return value if HEX_COLOR.match(value) else default
+
+
+def safe_filename(value):
+    """Nom de fichier sans caractere interdit : un client nomme « Dupont / Martin »
+    faisait echouer la generation, apres le paiement."""
+    return slugify(value)[:60]
+
+
 def generate_png(nom_client, nom_evenement, steps, phone, email, web, footer_societe, c_main="#3F8078", c_alt="#75A097"):
+    c_main = clean_color(c_main, "#3F8078")
+    c_alt = clean_color(c_alt, "#75A097")
     fig = plt.figure(figsize=(16, 8))
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, 16)
@@ -354,7 +364,7 @@ def generate_png(nom_client, nom_evenement, steps, phone, email, web, footer_soc
 
     ax.add_patch(plt.Rectangle((0, 6.5), 16, 1.5, color=c_main))
     ax.text(8, 7.5, "RETROPLANNING DE PRODUCTION", ha="center", va="center", fontsize=20, color="white", fontweight="bold")
-    ax.text(8, 7.0, f"{nom_evenement} | {nom_client}", ha="center", va="center", fontsize=14, color="white")
+    ax.text(8, 7.0, f"{nom_evenement} | {nom_client}", ha="center", va="center", fontsize=14, color="white", parse_math=False)
 
     start_date = steps[0]["date"]
     end_date = steps[-1]["date"]
@@ -377,7 +387,7 @@ def generate_png(nom_client, nom_evenement, steps, phone, email, web, footer_soc
         y = 5.2 if top else 2.8
         ax.scatter(x, 4, s=200, color=c_main, zorder=5)
         ax.plot([x, x], [4, y], color=c_main, linestyle="--", alpha=0.5)
-        ax.text(x, y + (0.2 if top else -0.2), step["label"], ha="center", va="bottom" if top else "top", fontsize=10, fontweight="bold", color="#1A1A1A")
+        ax.text(x, y + (0.2 if top else -0.2), step["label"], ha="center", va="bottom" if top else "top", fontsize=10, fontweight="bold", color="#1A1A1A", parse_math=False)
         ax.text(
             x, y + (0.6 if top else -0.6),
             step["date"].strftime("%d/%m/%Y"),
@@ -386,9 +396,9 @@ def generate_png(nom_client, nom_evenement, steps, phone, email, web, footer_soc
         )
 
     footer = " | ".join(item for item in [footer_societe, phone, email, web] if item) or nom_client
-    ax.text(8, 0.5, footer, ha="center", va="center", fontsize=11, color="#1A1A1A", fontweight="bold")
+    ax.text(8, 0.5, footer, ha="center", va="center", fontsize=11, color="#1A1A1A", fontweight="bold", parse_math=False)
 
-    filename = f"retroplanning_{nom_client.replace(' ', '_')}_{uuid.uuid4().hex[:6]}.png"
+    filename = f"retroplanning_{safe_filename(nom_client)}_{uuid.uuid4().hex[:6]}.png"
     filepath = os.path.join("/tmp", filename)
     plt.savefig(filepath, dpi=200, bbox_inches="tight")
     plt.close()
@@ -473,6 +483,40 @@ def index():
     )
 
 
+def order_steps(order):
+    """Etapes datees d'une commande, date finale comprise, dans l'ordre."""
+    steps = []
+    for label, date_value in order.get("steps_raw", []):
+        try:
+            steps.append({"label": label, "date": datetime.strptime(date_value, "%Y-%m-%d")})
+        except ValueError:
+            pass
+    try:
+        steps.append({"label": "ÉVÉNEMENT", "date": datetime.strptime(order.get("date_event", ""), "%Y-%m-%d")})
+    except ValueError:
+        pass
+    return sorted(steps, key=lambda item: item["date"])
+
+
+def order_png(order):
+    return generate_png(
+        order["nom_client"], order["nom_evenement"], order_steps(order),
+        order.get("phone", ""), order.get("email", ""),
+        order.get("web", ""), order.get("footer_societe", ""),
+        order.get("c_main"), order.get("c_alt"),
+    )
+
+
+def start_one_time_payment(order):
+    checkout_session = create_one_time_checkout(
+        email=order["email"],
+        success_url=BILLING_SITE_URL + f"/success?token={order['token']}",
+        cancel_url=BILLING_SITE_URL + "/cancel",
+        extra_metadata={"token": order["token"]},
+    )
+    return redirect(checkout_session.url, code=303)
+
+
 @app.route("/checkout", methods=["POST"])
 def checkout():
     token = uuid.uuid4().hex
@@ -484,42 +528,69 @@ def checkout():
         if label and date_value:
             steps_raw.append((label, date_value))
 
+    email = request.form.get("email", "").strip().lower()
     order = {
         "token": token,
         "paid": False,
         "access_verified": False,
-        "nom_client": request.form.get("client", ""),
-        "nom_evenement": request.form.get("evenement", ""),
+        "nom_client": request.form.get("client", "").strip(),
+        "nom_evenement": request.form.get("evenement", "").strip(),
         "phone": request.form.get("phone", ""),
-        "email": request.form.get("email", ""),
+        "email": email,
         "web": request.form.get("web", ""),
         "footer_societe": request.form.get("footer_societe", ""),
-        "c_main": request.form.get("c_main", "#3F8078"),
-        "c_alt": request.form.get("c_alt", "#75A097"),
+        "c_main": clean_color(request.form.get("c_main"), "#3F8078"),
+        "c_alt": clean_color(request.form.get("c_alt"), "#75A097"),
         "steps_raw": steps_raw,
         "date_event": request.form.get("date_event", ""),
+        "cgv_acceptees_le": datetime.utcnow().isoformat(timespec="seconds"),
     }
+
+    # Tout ce qui empecherait de produire le visuel est refuse AVANT le paiement.
+    if request.form.get("cgv") != "oui" or "@" not in email or len(order_steps(order)) < 2:
+        return render_template(
+            "message.html", titre="Il manque une information",
+            texte="Acceptez les conditions de vente, puis indiquez votre email, la date de l'événement et au moins une étape avec son nom et sa date. Rien n'a été débité.",
+            retour=True,
+        ), 400
+
     save_order(token, order)
+    compter("commande")
 
     # --- Stripe billing : un email d'abonne actif genere sans repasser par un
     # paiement -- mais seulement une fois prouve que cette personne possede bien
     # cet email (code envoye par email), sinon n'importe qui connaissant
     # l'adresse d'un abonne consommerait gratuitement ses credits.
-    email = order.get("email", "").strip()
-    if email and check_access_or_redirect(email) is None:
+    access_error = check_access_or_redirect(email)
+    if access_error is None:
         if cookie_confirms_email(email):
             order["access_verified"] = True
             save_order(token, order)
             return redirect(url_for("success", token=token, abonne="1"))
         return redirect(url_for("verifier", token=token))
 
-    session = create_one_time_checkout(
-        email=email,
-        success_url=BILLING_SITE_URL + f"/success?token={token}",
-        cancel_url=BILLING_SITE_URL + "/cancel",
-        extra_metadata={"token": token},
-    )
-    return redirect(session.url, code=303)
+    # Abonne dont le quota mensuel est epuise : on lui explique et il choisit, au
+    # lieu de l'envoyer payer 2,40 EUR sans un mot.
+    if access_error["error"] == "quota_depasse":
+        return render_template("quota_atteint.html", token=token)
+
+    return start_one_time_payment(order)
+
+
+@app.route("/checkout/hors-quota", methods=["POST"])
+def checkout_hors_quota():
+    """Achat a l'acte choisi explicitement par un abonne au quota epuise."""
+    order = get_order(request.form.get("token", ""))
+    if not order:
+        return commande_introuvable()
+    return start_one_time_payment(order)
+
+
+def commande_introuvable():
+    return render_template(
+        "message.html", titre="Commande introuvable",
+        texte="Ce lien n'est plus valable. Si vous avez payé, écrivez-nous avec l'adresse email utilisée : nous retrouvons votre commande et vous renvoyons votre rétroplanning.",
+    ), 404
 
 
 @app.route("/verifier", methods=["GET", "POST"])
@@ -527,7 +598,7 @@ def verifier():
     token = request.values.get("token", "")
     order = get_order(token)
     if not order or not order.get("email"):
-        return "Commande introuvable.", 404
+        return commande_introuvable()
 
     email = order["email"].strip()
 
@@ -555,12 +626,27 @@ def verifier():
     return response
 
 
+def finalize_order(token, order, invoice_url=None, is_subscriber=False):
+    """Suites d'une commande acquise, une seule fois quel que soit le nombre
+    d'appels (rechargement de /success, webhook Stripe...)."""
+    if not claim_confirmation(token):
+        return
+    if is_subscriber:
+        record_usage(order["email"])
+    compter("generation_abonne" if is_subscriber else "achat")
+    send_order_confirmation_email(
+        order.get("email"),
+        download_url=SITE_URL + url_for("download_png", token=token),
+        invoice_url=invoice_url,
+    )
+
+
 @app.route("/success")
 def success():
     token = request.args.get("token", "")
     order = get_order(token)
     if not order:
-        return "Commande introuvable.", 404
+        return commande_introuvable()
 
     is_subscriber = request.args.get("abonne") == "1"
     invoice_url = None
@@ -584,47 +670,9 @@ def success():
         order["access_verified"] = True
         invoice_url = get_invoice_url_for_session(session_obj)
 
-    # "paid" est deja vrai si la personne revisite /success (retour navigateur,
-    # rafraichissement, lien enregistre) : on s'en sert pour n'envoyer l'email
-    # de confirmation qu'une seule fois, a la generation initiale.
-    already_confirmed = order.get("paid", False)
     order["paid"] = True
-    steps = []
-
-    for label, date_value in order.get("steps_raw", []):
-        try:
-            steps.append({"label": label, "date": datetime.strptime(date_value, "%Y-%m-%d")})
-        except ValueError:
-            pass
-
-    if order.get("date_event"):
-        try:
-            steps.append({"label": "ÉVÉNEMENT", "date": datetime.strptime(order["date_event"], "%Y-%m-%d")})
-        except ValueError:
-            pass
-
-    steps.sort(key=lambda item: item["date"])
-    order["png_path"] = generate_png(
-        order["nom_client"], order["nom_evenement"], steps,
-        order.get("phone", ""), order.get("email", ""),
-        order.get("web", ""), order.get("footer_societe", ""),
-        order.get("c_main", "#3F8078"), order.get("c_alt", "#75A097")
-    )
     save_order(token, order)
-
-    # Une commande deja confirmee ne doit pas consommer un nouveau credit
-    # lorsque l'abonne recharge la page ou revient via son historique.
-    if is_subscriber and order.get("email") and not already_confirmed:
-        record_usage(order["email"])
-
-    # Email de confirmation avec lien d'acces + instructions (pas seulement la
-    # facture) -- envoye une seule fois, a la generation initiale du PNG.
-    if not already_confirmed:
-        send_order_confirmation_email(
-            order.get("email"),
-            download_url=SITE_URL + url_for("download_png", token=token),
-            invoice_url=invoice_url,
-        )
+    finalize_order(token, order, invoice_url=invoice_url, is_subscriber=is_subscriber)
 
     return render_template(
         "success.html", token=token, order=order, contact_email=CONTACT_EMAIL,
@@ -635,9 +683,21 @@ def success():
 @app.route("/download/png/<token>")
 def download_png(token):
     order = get_order(token)
-    if not order or not order.get("paid"):
+    if not order:
+        return commande_introuvable()
+    if not order.get("paid"):
         return "Acces non autorise.", 403
-    return send_file(order["png_path"], as_attachment=True, download_name=f"retroplanning_{order['nom_client'].replace(' ', '_')}.png")
+    # Regenere a chaque demande : rien a conserver sur le disque du serveur.
+    path = order_png(order)
+    try:
+        with open(path, "rb") as file:
+            content = io.BytesIO(file.read())
+    finally:
+        os.remove(path)
+    return send_file(
+        content, mimetype="image/png", as_attachment=True,
+        download_name=f"retroplanning_{safe_filename(order['nom_client'])}.png",
+    )
 
 
 @app.route("/cancel")
@@ -716,6 +776,14 @@ def admin_dashboard():
     if not is_admin():
         return redirect(url_for("admin_login"))
     return render_template("admin_dashboard.html")
+
+
+@app.route("/admin/statistiques")
+def admin_statistiques():
+    if not is_admin():
+        return redirect(url_for("admin_login"))
+    jours = 7 if request.args.get("jours") == "7" else 30
+    return render_template("admin_statistiques.html", stats=statistiques(jours), jours=jours)
 
 
 @app.route("/admin/generate", methods=["GET", "POST"])
@@ -990,6 +1058,9 @@ STATIC_PAGES_LASTMOD = {
     "/tarifs": "2026-10-20",
     "/ressources": "2026-12-22",
     "/a-propos": "2026-10-20",
+    "/mentions-legales": "2026-12-22",
+    "/cgv": "2026-12-22",
+    "/confidentialite": "2026-12-22",
 }
 
 # IndexNow (Bing, Yandex, Seznam, Naver...) : la cle publique est servie a la
@@ -1040,6 +1111,9 @@ def sitemap():
             ("/blog", "weekly", "0.9"),
             ("/ressources", "monthly", "0.6"),
             ("/a-propos", "yearly", "0.4"),
+            ("/mentions-legales", "yearly", "0.2"),
+            ("/cgv", "yearly", "0.2"),
+            ("/confidentialite", "yearly", "0.2"),
         )
     ]
 

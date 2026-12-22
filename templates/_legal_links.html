@@ -1,0 +1,7 @@
+<nav class="{{ nav_class|default('text-center text-xs text-slate-500 py-8') }}" aria-label="Informations légales">
+<a href="/mentions-legales" class="underline">Mentions légales</a> ·
+<a href="/cgv" class="underline">CGV</a> ·
+<a href="/confidentialite" class="underline">Confidentialité</a> ·
+<a href="/resilier" class="underline">Résilier votre contrat</a>{% if ga_id %} ·
+<button type="button" class="underline" data-gerer-cookies>Gérer les cookies</button>{% endif %}
+</nav>

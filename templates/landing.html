@@ -1,15 +1,6 @@
 <!DOCTYPE html>  
 <html lang="fr">  
 <head>  
-    {% if ga_id %}  
-    <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_id }}"></script>  
-    <script>  
-      window.dataLayer = window.dataLayer || [];  
-      function gtag(){dataLayer.push(arguments);}  
-      gtag('js', new Date());  
-      gtag('config', '{{ ga_id }}');  
-    </script>  
-    {% endif %}
 
     <meta charset="UTF-8">  
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -32,10 +23,6 @@
 
     <link rel="icon" href="/static/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/static/img/favicon-16x16.png"><link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png"><link rel="stylesheet" href="/static/css/tailwind.css">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://www.googletagmanager.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
 
     <!-- Données structurées : marque, site et application (graphe relié par @id) -->
     <script type="application/ld+json">
@@ -245,6 +232,7 @@
               class="w-full text-white font-bold py-3 rounded-full shadow transition hover:scale-105 brand-bg">
         S'abonner
       </button>
+      <p class="text-xs text-slate-500">En vous abonnant, vous acceptez les <a href="/cgv" class="underline">CGV</a>.</p>
     </form>
   </div>
 
@@ -261,6 +249,7 @@
               class="w-full text-white font-bold py-3 rounded-full shadow transition hover:scale-105 brand-bg">
         S'abonner
       </button>
+      <p class="text-xs text-slate-500">En vous abonnant, vous acceptez les <a href="/cgv" class="underline">CGV</a>.</p>
     </form>
   </div>
 
@@ -542,7 +531,10 @@
             <a href="tel:{{ contact_phone_tel }}" class="text-teal-400 hover:underline">{{ contact_phone_display }}</a>
         </p>
 
-    </footer>
+    {% with nav_class="mt-4 text-xs text-slate-400" %}{% include "_legal_links.html" %}{% endwith %}
+</footer>
+{% include "_mesure.html" %}
+
 
     <!-- Chatbot Limova : injecté après l'événement 'load' (+ délai) plutôt qu'au
          chargement initial, pour ne pas retarder le rendu de la page ni peser sur

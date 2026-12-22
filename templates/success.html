@@ -1,16 +1,6 @@
 <!DOCTYPE html>  
 <html lang="fr">  
 <head>  
-    {% if ga_id %}  
-<!-- Google tag (gtag.js) -->  
-<script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_id }}"></script>  
-<script>  
-  window.dataLayer = window.dataLayer || [];  
-  function gtag(){dataLayer.push(arguments);}  
-  gtag('js', new Date());  
-  gtag('config', '{{ ga_id }}');  
-</script>  
-{% endif %}
     <meta charset="UTF-8">  
     <meta name="viewport" content="width=device-width, initial-scale=1.0">  
     <title>Paiement réussi !</title>
@@ -19,8 +9,8 @@
 </head>  
 <body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">  
     <div class="bg-white p-8 rounded-xl shadow-md max-w-md w-full text-center">  
-        <h1 class="text-2xl font-bold text-slate-800 mb-2">Paiement réussi !</h1>  
-        <p class="text-slate-600 mb-8">Votre rétroplanning est prêt.</p>  
+        <h1 class="text-2xl font-bold text-slate-800 mb-2">{{ "Votre rétroplanning est prêt" if is_subscriber else "Paiement réussi !" }}</h1>  
+        <p class="text-slate-600 mb-8">Téléchargez votre fichier ci-dessous.{% if order.email %} Le lien vous est aussi envoyé par email.{% endif %}</p>  
           
         <div class="space-y-4">
             <a href="/download/png/{{ token }}" class="block w-full bg-teal-600 text-white font-bold py-3 rounded-lg shadow-md">
@@ -42,6 +32,9 @@
             {% endif %}
         </div>
         <p class="mt-8 text-xs text-slate-400">Une question ? contactez-nous sur <a href="mailto:{{ contact_email_obfuscated }}" class="underline">{{ contact_email_obfuscated }}</a></p>
+    {% with nav_class="mt-6 text-xs text-slate-400" %}{% include "_legal_links.html" %}{% endwith %}
     </div>  
+{% include "_mesure.html" %}
+{% if not is_subscriber %}<script>suivre('purchase', { transaction_id: {{ token[:12]|tojson }}, currency: 'EUR', value: 2 });</script>{% endif %}
 </body>  
 </html>  

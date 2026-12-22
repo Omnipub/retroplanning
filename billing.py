@@ -31,6 +31,31 @@ PLAN_QUOTAS = {
 }
 
 
+def normalize_email(email):
+    return (email or "").strip().lower()
+
+
+def find_customer(email):
+    """Client par email, sans tenir compte des majuscules (les telephones en
+    ajoutent une en debut de champ)."""
+    return Customer.query.filter(db.func.lower(Customer.email) == normalize_email(email)).first()
+
+
+def has_running_subscription(email):
+    customer = find_customer(email)
+    return bool(customer) and any(sub.is_running() for sub in customer.subscriptions)
+
+
+def plan_from_subscription(sub_obj):
+    """Formule deduite du tarif Stripe en cours, ou None s'il est inconnu (ancien
+    tarif archive) : dans ce cas on garde la formule deja enregistree."""
+    items = _sget(_sget(sub_obj, "items") or {}, "data") or []
+    price_id = _sget(_sget(items[0], "price") or {}, "id") if items else None
+    if not price_id:
+        return None
+    return {PRICE_STARTER10: "starter_10", PRICE_UNLIMITED: "illimite"}.get(price_id)
+
+
 def _sget(obj, key, default=None):
     """Recupere une valeur sur un objet retourne par le SDK Stripe (StripeObject) ou un
     dict classique. Les versions recentes du SDK Stripe (>=9) ne supportent plus .get()
@@ -154,7 +179,7 @@ def get_access_status(email):
       - Abonnement 'illimite' actif -> toujours autorise
       - Abonnement 'starter_10' actif -> autorise si compteur du mois < 10
     """
-    customer = Customer.query.filter_by(email=email).first()
+    customer = find_customer(email)
     if not customer or not customer.subscription or not customer.subscription.is_active():
         return {"allowed": False, "reason": "no_active_subscription", "plan": None, "remaining": None}
 
@@ -180,7 +205,7 @@ def get_access_status(email):
 def record_usage(email):
     """A appeler juste apres une generation reussie de retroplanning, uniquement pour
     les comptes en abonnement (le paiement a l'acte n'a pas besoin de compteur)."""
-    customer = Customer.query.filter_by(email=email).first()
+    customer = find_customer(email)
     if not customer or not customer.subscription:
         return
     period = current_period_key()
@@ -217,10 +242,15 @@ def handle_webhook_event(payload, sig_header):
 
 
 def get_or_create_customer(email, stripe_customer_id):
-    customer = Customer.query.filter_by(email=email).first()
+    customer = find_customer(email)
     if not customer:
-        customer = Customer(email=email, stripe_customer_id=stripe_customer_id)
+        customer = Customer(email=normalize_email(email), stripe_customer_id=stripe_customer_id)
         db.session.add(customer)
+        db.session.commit()
+    elif stripe_customer_id and customer.stripe_customer_id != stripe_customer_id:
+        # Reabonnement : Stripe a cree un nouveau client. Le portail doit ouvrir
+        # celui de l'abonnement en cours, sinon impossible de le resilier.
+        customer.stripe_customer_id = stripe_customer_id
         db.session.commit()
     return customer
 
@@ -231,6 +261,9 @@ def on_checkout_completed(session_obj):
     mode = _sget(session_obj, "mode")
 
     if mode == "payment":
+        # Stripe peut renvoyer plusieurs fois le meme evenement.
+        if OneTimePayment.query.filter_by(stripe_checkout_session_id=session_obj["id"]).first():
+            return
         # Paiement a l'acte : on trace le paiement, la facture est generee automatiquement
         # par Stripe (invoice_creation active dans create_one_time_checkout).
         invoice_url = None
@@ -249,12 +282,26 @@ def on_checkout_completed(session_obj):
         db.session.add(payment)
         db.session.commit()
 
+        # Le client peut fermer l'onglet avant de revenir sur le site : la commande
+        # est validee ici aussi, et il recoit son lien de telechargement par email.
+        token = _sget(_sget(session_obj, "metadata") or {}, "token")
+        if token and _sget(session_obj, "payment_status") == "paid":
+            from app import finalize_order
+            from orders import get_order, save_order
+
+            order = get_order(token)
+            if order:
+                order["paid"] = True
+                save_order(token, order)
+                finalize_order(token, order, invoice_url=invoice_url)
+
     elif mode == "subscription":
         plan = _sget(_sget(session_obj, "metadata") or {}, "plan", "starter_10")
         customer = get_or_create_customer(email, stripe_customer_id)
         stripe_subscription_id = _sget(session_obj, "subscription")
 
         sub = Subscription.query.filter_by(stripe_subscription_id=stripe_subscription_id).first()
+        nouveau = False
         if not sub:
             sub = Subscription(
                 customer_id=customer.id,
@@ -263,10 +310,14 @@ def on_checkout_completed(session_obj):
                 status="active",
             )
             db.session.add(sub)
+            nouveau = True
         else:
             sub.plan = plan
             sub.status = "active"
         db.session.commit()
+        if nouveau:
+            from suivi import compter
+            compter("abonnement")
 
 
 def on_subscription_updated(sub_obj):
@@ -275,7 +326,12 @@ def on_subscription_updated(sub_obj):
         return
     sub.status = _sget(sub_obj, "status", sub.status)
     sub.cancel_at_period_end = _sget(sub_obj, "cancel_at_period_end", False)
-    period_end = _sget(sub_obj, "current_period_end")
+    # Changement de formule depuis le portail Stripe (Starter 10 <-> Illimite).
+    sub.plan = plan_from_subscription(sub_obj) or sub.plan
+    items = _sget(_sget(sub_obj, "items") or {}, "data") or []
+    period_end = _sget(sub_obj, "current_period_end") or (
+        _sget(items[0], "current_period_end") if items else None
+    )
     if period_end:
         sub.current_period_end = datetime.fromtimestamp(period_end, tz=timezone.utc)
     db.session.commit()

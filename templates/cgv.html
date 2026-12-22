@@ -1,0 +1,23 @@
+{% with titre="Conditions générales de vente", chemin="/cgv", noindex=false %}{% include "_page_simple_debut.html" %}{% endwith %}
+<p class="text-sm text-slate-500">En vigueur au {{ legal_last_update }}</p>
+<h2 class="text-lg font-bold text-slate-800 mt-8 mb-2">1. Objet</h2>
+<p>Ces conditions s'appliquent à toute commande passée sur Rétroplanning.eu, édité par {{ entreprise.nom }} ({{ entreprise.adresse }}, {{ entreprise.cp }} {{ entreprise.ville }}, SIRET {{ entreprise.siret }}). Le service permet de créer un rétroplanning à partir des informations que vous saisissez et de le télécharger sous forme de fichier numérique.</p>
+<h2 class="text-lg font-bold text-slate-800 mt-8 mb-2">2. Prix</h2>
+<ul class="list-disc ml-5 space-y-1"><li>À l'acte : 2,00 € HT, soit 2,40 € TTC par rétroplanning.</li><li>Starter 10 : 9,90 € HT, soit 11,88 € TTC par mois, pour 10 rétroplannings par mois civil.</li><li>Illimité : 19,90 € HT, soit 23,88 € TTC par mois.</li></ul>
+<p class="mt-2">Aucuns frais de livraison ne s'ajoutent. Une modification de prix ne s'applique qu'aux commandes passées ensuite ; pour un abonnement en cours, elle vous est annoncée à l'avance et vous pouvez résilier.</p>
+<h2 class="text-lg font-bold text-slate-800 mt-8 mb-2">3. Commande et paiement</h2>
+<p>Vous vérifiez votre saisie avant de payer. Le paiement se fait par carte sur la page sécurisée de Stripe ; nous n'avons jamais accès à vos coordonnées bancaires. Une facture est émise à chaque paiement.</p>
+<h2 class="text-lg font-bold text-slate-800 mt-8 mb-2">4. Livraison</h2>
+<p>Le fichier est disponible dès le paiement confirmé, sur le site et par un lien envoyé par email. Ce lien reste valable 12 mois.</p>
+<h2 class="text-lg font-bold text-slate-800 mt-8 mb-2">5. Droit de rétractation (consommateurs)</h2>
+<p><strong>À l'acte.</strong> Le consommateur dispose en principe de 14 jours pour se rétracter. Le rétroplanning étant un contenu numérique fourni immédiatement, vous demandez avant de payer cette fourniture immédiate et reconnaissez perdre ce droit. L'email de confirmation rappelle cet accord.</p>
+<p class="mt-2"><strong>Abonnement.</strong> Le consommateur peut se rétracter dans les 14 jours suivant la souscription, en écrivant à <a class="underline" href="mailto:{{ contact_email_obfuscated }}">{{ contact_email_obfuscated }}</a>. S'il a demandé à utiliser le service pendant ce délai, le montant correspondant au service déjà fourni reste dû.</p>
+<h2 class="text-lg font-bold text-slate-800 mt-8 mb-2">6. Durée et résiliation des abonnements</h2>
+<p>L'abonnement est mensuel, sans engagement, et se renouvelle chaque mois. Vous le résiliez quand vous le souhaitez, sans frais, depuis <a class="underline" href="/mon-compte">votre espace client</a> ou la page <a class="underline" href="/resilier">Résilier votre contrat</a>. L'accès reste ouvert jusqu'à la fin de la période déjà payée.</p>
+<h2 class="text-lg font-bold text-slate-800 mt-8 mb-2">7. Garanties et réclamations</h2>
+<p>Le consommateur bénéficie de la garantie légale de conformité des contenus et services numériques et de la garantie des vices cachés. En cas de fichier défectueux ou non reçu, écrivez-nous : nous le corrigeons ou vous remboursons.</p>
+<h2 class="text-lg font-bold text-slate-800 mt-8 mb-2">8. Responsabilité</h2>
+<p>Les dates proposées ou calculées par l'outil sont une aide à la planification. Il vous revient de vérifier les délais auprès de vos prestataires et l'exactitude des informations saisies.</p>
+<h2 class="text-lg font-bold text-slate-800 mt-8 mb-2">9. Droit applicable et litiges</h2>
+<p>Le droit français s'applique. En cas de désaccord, contactez-nous d'abord par email.{% if entreprise.mediateur %} Le consommateur peut ensuite saisir gratuitement le médiateur de la consommation : {{ entreprise.mediateur }}.{% endif %} À défaut d'accord, les tribunaux compétents sont ceux prévus par la loi.</p>
+{% include "_page_simple_fin.html" %}

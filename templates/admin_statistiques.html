@@ -1,0 +1,8 @@
+{% with titre="Parcours des visiteurs", chemin="", noindex=true %}{% include "_page_simple_debut.html" %}{% endwith %}
+<p><a class="font-bold text-sm text-teal-700" href="/admin/dashboard">← Administration</a> · <a class="underline" href="?jours=7">7 jours</a> · <a class="underline" href="?jours=30">30 jours</a></p>
+<h2 class="text-lg font-bold text-slate-800 mt-6 mb-2">Les {{ jours }} derniers jours</h2>
+<table class="w-full text-left"><tbody>{% for libelle, total in stats.etapes %}<tr class="border-b border-slate-200"><td class="py-2">{{ libelle }}</td><td class="py-2 text-right font-bold">{{ total }}</td></tr>{% endfor %}</tbody></table>
+<h2 class="text-lg font-bold text-slate-800 mt-8 mb-2">D'où viennent les visiteurs</h2>
+{% if stats.sources %}<table class="w-full text-left"><tbody>{% for source, total in stats.sources %}<tr class="border-b border-slate-200"><td class="py-2">{{ source }}</td><td class="py-2 text-right font-bold">{{ total }}</td></tr>{% endfor %}</tbody></table>{% else %}<p>Aucune visite enregistrée pour l'instant.</p>{% endif %}
+<p class="mt-6 text-sm text-slate-500">Compteurs anonymes, sans cookie. Une même personne qui revient compte plusieurs fois.</p>
+{% include "_page_simple_fin.html" %}

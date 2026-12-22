@@ -1,15 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-{% if ga_id %}
-<script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_id }}"></script>
-<script>
-window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', '{{ ga_id }}');
-</script>
-{% endif %}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tarifs rétroplanning en ligne : à l'acte ou abonnement | Rétroplanning.eu</title>
@@ -17,7 +8,6 @@ gtag('config', '{{ ga_id }}');
 <link rel="canonical" href="{{ site_url }}/tarifs">
 {% with og_title="Tarifs Rétroplanning.eu : à l'acte ou abonnement", og_description="2,40 € TTC le rétroplanning, ou abonnement Starter 10 (11,88 € TTC/mois) et Illimité (23,88 € TTC/mois), sans engagement.", og_url=site_url ~ '/tarifs' %}{% include "_social_meta.html" %}{% endwith %}
 <link rel="icon" href="/static/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/static/img/favicon-16x16.png"><link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png"><link rel="stylesheet" href="/static/css/tailwind.css">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
 .card { background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
@@ -68,6 +58,7 @@ Choisissez la formule adaptée à votre usage · Paiement sécurisé via Stripe
               class="w-full text-white font-bold py-3 rounded-full shadow transition hover:scale-105 brand-bg">
         S'abonner
       </button>
+      <p class="text-xs text-slate-500">En vous abonnant, vous acceptez les <a href="/cgv" class="underline">CGV</a>.</p>
     </form>
   </div>
 
@@ -84,6 +75,7 @@ Choisissez la formule adaptée à votre usage · Paiement sécurisé via Stripe
               class="w-full text-white font-bold py-3 rounded-full shadow transition hover:scale-105 brand-bg">
         S'abonner
       </button>
+      <p class="text-xs text-slate-500">En vous abonnant, vous acceptez les <a href="/cgv" class="underline">CGV</a>.</p>
     </form>
   </div>
 
@@ -103,6 +95,8 @@ Choisissez la formule adaptée à votre usage · Paiement sécurisé via Stripe
 <svg class="icon-inline" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Paiement sécurisé par Stripe · Facture automatique · Résiliation en 1 clic depuis <a href="/mon-compte" class="underline hover:text-slate-600">votre espace client</a>
 </p>
 </div>
+{% include "_legal_links.html" %}
+{% include "_mesure.html" %}
 </body>
 </html>
 

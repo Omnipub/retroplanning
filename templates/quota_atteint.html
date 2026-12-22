@@ -1,0 +1,9 @@
+{% with titre="Vous avez utilisé vos 10 rétroplannings du mois", chemin="", noindex=true %}{% include "_page_simple_debut.html" %}{% endwith %}
+<p>Votre saisie est enregistrée. Votre abonnement Starter 10 repart à zéro le 1er du mois prochain. D'ici là, vous pouvez :</p>
+<div class="grid md:grid-cols-2 gap-4 mt-6">
+<div class="border border-slate-200 rounded-xl p-5"><h2 class="font-bold text-slate-800">Payer celui-ci à l'acte</h2><p class="text-sm mt-1">2,40 € TTC, sans toucher à votre abonnement.</p>
+<form method="POST" action="/checkout/hors-quota" class="mt-4"><input type="hidden" name="token" value="{{ token }}"><button class="w-full bg-teal-600 text-white font-bold py-3 rounded-full">Payer 2,40 €</button></form></div>
+<div class="border border-slate-200 rounded-xl p-5"><h2 class="font-bold text-slate-800">Passer à l'Illimité</h2><p class="text-sm mt-1">23,88 € TTC par mois, depuis votre espace client.</p>
+<a href="/mon-compte" class="block text-center mt-4 bg-slate-200 text-slate-800 font-bold py-3 rounded-full">Changer de formule</a></div>
+</div>
+{% include "_page_simple_fin.html" %}

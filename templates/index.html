@@ -1,22 +1,11 @@
 <!DOCTYPE html>  
 <html lang="fr">  
 <head>  
-    {% if ga_id %}  
-<!-- Google tag (gtag.js) -->  
-<script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_id }}"></script>  
-<script>  
-  window.dataLayer = window.dataLayer || [];  
-  function gtag(){dataLayer.push(arguments);}  
-  gtag('js', new Date());  
-  gtag('config', '{{ ga_id }}');  
-</script>  
-{% endif %}
     <meta charset="UTF-8">  
     <meta name="viewport" content="width=device-width, initial-scale=1.0">  
     <title>Rétroplanning en ligne — {{ prix }}€ TTC</title>
     <link rel="canonical" href="{{ site_url }}/formulaire">
     <link rel="icon" href="/static/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/static/img/favicon-16x16.png"><link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png"><link rel="stylesheet" href="/static/css/tailwind.css">  
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">  
     <style>  
         body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }  
         .card { background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }  
@@ -178,6 +167,11 @@
                 Vérifiez vos textes et vos dates avant de continuer : l’image exportée ne contient pas de tâches éditables.
             </p>
 
+            <label class="flex items-start gap-3 text-sm text-slate-600 max-w-2xl mx-auto">
+                <input type="checkbox" name="cgv" value="oui" required class="mt-1">
+                <span>J'accepte les <a href="/cgv" target="_blank" class="underline">conditions générales de vente</a>. Je demande à recevoir mon fichier immédiatement et je reconnais perdre mon droit de rétractation de 14 jours.</span>
+            </label>
+
             <!-- BOUTON -->  
             <div class="text-center">  
                 <p class="text-sm text-slate-500 mb-3">Besoin de plusieurs rétroplannings ? <a href="/tarifs" class="underline hover:text-slate-700">Voir les abonnements dès 9,90 € HT (11,88 € TTC)/mois</a></p>  
@@ -217,6 +211,12 @@ document.getElementById('cp-hex').addEventListener('input',   e => applyC1(e.tar
 document.getElementById('cs-picker').addEventListener('input', e => applyC2(e.target.value));  
 document.getElementById('cs-hex').addEventListener('input',   e => applyC2(e.target.value));  
 </script>  
+{% include "_legal_links.html" %}
+{% include "_mesure.html" %}
+<script>
+compter('formulaire'); suivre('ouverture_formulaire');
+document.querySelector('form[action="/checkout"]').addEventListener('submit', function () { suivre('begin_checkout', { currency: 'EUR', value: 2 }); });
+</script>
 </body>  
 </html> 
 
