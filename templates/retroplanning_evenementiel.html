@@ -7,7 +7,7 @@
 <meta name="description" content="Rétroplanning événementiel : étapes clés, délais par type d'événement, exemple daté et erreurs à éviter. Créez votre frise en ligne, export PNG HD dès 2,40 € TTC.">
 <link rel="canonical" href="{{ site_url }}/retroplanning-evenementiel">
 {% with og_title="Rétroplanning événementiel : planifiez jusqu'au jour J", og_description="Méthode, étapes clés et exemple pour organiser un événement à rebours de sa date, avec un générateur en ligne.", og_url=site_url ~ '/retroplanning-evenementiel', og_image=site_url ~ '/static/img/exemple-evenementiel.png' %}{% include "_social_meta.html" %}{% endwith %}
-<link rel="icon" href="/static/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/static/img/favicon-16x16.png"><link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png"><link rel="stylesheet" href="/static/css/tailwind.css">
+<link rel="icon" href="/static/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/static/img/favicon-16x16.png"><link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png"><link rel="stylesheet" href="/static/css/tailwind.css?v={{ version_statique }}">
 <style>body{font-family:Inter,sans-serif;background:#f8fafc}.ab h2{font-size:1.55rem;font-weight:900;margin:2.3rem 0 .8rem}.ab h3{font-size:1.2rem;font-weight:800;margin:1.6rem 0 .6rem}.ab p{line-height:1.85;margin:1rem 0}.ab li{line-height:1.75;margin:.5rem 0}.event-header{gap:1rem;flex-wrap:wrap}.event-header>a:last-child{max-width:100%;text-align:center}.event-example{margin:2rem 0;background:#fff;border:1px solid #e2e8f0;border-radius:1rem;overflow:hidden}.event-example img{display:block;width:100%;height:auto}.event-example figcaption{padding:1rem;font-size:.875rem;line-height:1.6}.event-actions{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-top:1.5rem}.event-actions a{max-width:100%;text-align:center}@media(max-width:480px){.event-header{justify-content:center}.event-header>a:last-child{width:100%}}</style>
 
 <script type="application/ld+json">
@@ -105,7 +105,7 @@ votre propre événement.
 
 <figure id="exemple-visuel" class="event-example">
 <a href="{{ url_for('static', filename='img/exemple-evenementiel.png') }}" aria-label="Ouvrir le rétroplanning événementiel en haute définition">
-<img src="{{ url_for('static', filename='img/exemple-evenementiel.webp') }}" width="1440" height="728" loading="lazy" decoding="async" alt="Exemple pour le 15 décembre 2026 : réservation le 16 septembre (J-90), communication le 16 octobre (J-60), production le 15 novembre (J-30), briefing le 8 décembre (J-7), puis événement.">
+<img src="{{ url_for('static', filename='img/exemple-evenementiel.webp') }}" width="1440" height="810" loading="lazy" decoding="async" alt="Exemple pour le 15 décembre 2026 : réservation le 16 septembre (J-90), communication le 16 octobre (J-60), production le 15 novembre (J-30), briefing le 8 décembre (J-7), puis événement.">
 </a>
 <figcaption>Exemple fictif produit avec notre générateur, correspondant aux échéances ci-dessus. Cliquez pour ouvrir le PNG en grand. Vous choisissez vos propres dates et couleurs.</figcaption>
 </figure>
@@ -136,10 +136,10 @@ votre propre événement.
 <h2>Du modèle au document prêt à partager</h2>
 <ol class="list-decimal pl-5">
 <li>Choisissez un modèle : le modèle salon professionnel fournit des intitulés d’étapes que vous pouvez adapter à votre événement.</li>
-<li>Renseignez la date finale et jusqu’à six étapes clés avec leurs dates. Ajustez vos couleurs et vos coordonnées avant de valider.</li>
-<li>Après paiement ou validation de votre accès abonné, téléchargez votre PNG haute définition pour l’intégrer dans une présentation, un devis ou un document client.</li>
+<li>Renseignez la date finale et jusqu’à douze étapes : leurs dates se calculent à rebours. Vérifiez l’aperçu gratuit, ajustez vos couleurs et vos coordonnées avant de valider.</li>
+<li>Après paiement ou validation de votre accès abonné, téléchargez vos fichiers PowerPoint, PDF et PNG pour les intégrer dans une présentation, un devis ou un document client.</li>
 </ol>
-<p>Le résultat est une frise de synthèse : l’export PNG est une image, sans tâches éditables ni suivi collaboratif. Les textes et les dates se modifient dans le formulaire avant l’export.</p>
+<p>Le résultat est une frise de synthèse, sans suivi des tâches au quotidien. La version PowerPoint reste modifiable après l’export.</p>
 <h2>Pour aller plus loin</h2>
 <ul class="list-disc pl-5">
 <li><a href="/blog/comment-faire-un-retroplanning-evenementiel" class="text-teal-700 underline">Comment faire un rétroplanning événementiel efficace</a></li>
@@ -159,7 +159,7 @@ votre propre événement.
 
 <section class="mt-10 bg-teal-700 text-white rounded-2xl p-8 text-center">
 <h2 class="text-2xl font-black">Créez votre rétroplanning événementiel en quelques minutes</h2>
-<p class="mt-3 text-teal-50">Partez du modèle salon professionnel, adaptez ses étapes et saisissez vos dates. Personnalisez votre frise avant de télécharger votre image PNG haute définition.</p>
+<p class="mt-3 text-teal-50">Partez du modèle salon professionnel, indiquez la date de votre événement et ajustez les étapes proposées. L’aperçu est gratuit.</p>
 <p class="mt-3 text-teal-50">2 € HT / 2,40 € TTC à l’acte · Abonnements disponibles</p>
 <a href="{{ url_for('index', modele='salon_professionnel') }}" class="inline-block mt-6 bg-white text-teal-800 font-black px-7 py-3 rounded-full">Utiliser le modèle salon professionnel</a>
 <p class="mt-4"><a href="/modeles" class="underline">Voir tous les modèles</a></p>

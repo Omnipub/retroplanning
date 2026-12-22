@@ -5,17 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">  
     <title>Paiement réussi !</title>
     <meta name="robots" content="noindex, follow">
-    <link rel="icon" href="/static/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/static/img/favicon-16x16.png"><link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png"><link rel="stylesheet" href="/static/css/tailwind.css">  
+    <link rel="icon" href="/static/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/static/img/favicon-16x16.png"><link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png"><link rel="stylesheet" href="/static/css/tailwind.css?v={{ version_statique }}">  
 </head>  
 <body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">  
     <div class="bg-white p-8 rounded-xl shadow-md max-w-md w-full text-center">  
         <h1 class="text-2xl font-bold text-slate-800 mb-2">{{ "Votre rétroplanning est prêt" if is_subscriber else "Paiement réussi !" }}</h1>  
-        <p class="text-slate-600 mb-8">Téléchargez votre fichier ci-dessous.{% if order.email %} Le lien vous est aussi envoyé par email.{% endif %}</p>  
+        <p class="text-slate-600 mb-8">Téléchargez votre rétroplanning dans le format de votre choix.{% if order.email %} Le lien vous est aussi envoyé par email.{% endif %}</p>  
           
         <div class="space-y-4">
-            <a href="/download/png/{{ token }}" class="block w-full bg-teal-600 text-white font-bold py-3 rounded-lg shadow-md">
-                Télécharger mon Rétroplanning (PNG)
-            </a>
+            <a href="/download/pptx/{{ token }}" class="block w-full bg-teal-600 text-white font-bold py-3 rounded-lg shadow-md">PowerPoint modifiable</a>
+            <a href="/download/pdf/{{ token }}" class="block w-full bg-teal-600 text-white font-bold py-3 rounded-lg shadow-md">PDF à imprimer</a>
+            <a href="/download/png/{{ token }}" class="block w-full bg-teal-600 text-white font-bold py-3 rounded-lg shadow-md">Image PNG</a>
             {% if is_subscriber %}
             <form method="POST" action="/mon-compte" class="block">
                 <input type="hidden" name="email" value="{{ order.email }}">

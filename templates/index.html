@@ -1,222 +1,107 @@
-<!DOCTYPE html>  
-<html lang="fr">  
-<head>  
-    <meta charset="UTF-8">  
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">  
-    <title>Rétroplanning en ligne — {{ prix }}€ TTC</title>
-    <link rel="canonical" href="{{ site_url }}/formulaire">
-    <link rel="icon" href="/static/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/static/img/favicon-16x16.png"><link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png"><link rel="stylesheet" href="/static/css/tailwind.css">  
-    <style>  
-        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }  
-        .card { background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }  
-    </style>  
-</head>  
-<body class="p-4 md:p-8">  
-    <div class="max-w-4xl mx-auto">  
-<header class="relative text-center mb-10">  
-    <a href="/"  
-       class="inline-flex items-center gap-2 absolute left-0 top-0 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-2 px-4 rounded-full transition">  
-        ← Accueil  
-    </a>
-
-    <h1 class="text-3xl font-bold text-slate-800">  
-        RÉTROPLANNING EN LIGNE  
-    </h1>
-
-    <p class="text-slate-600 mt-2">  
-        Créez votre document professionnel en quelques clics ·  
-        <strong>{{ prix }}€ TTC</strong>  
-    </p>  
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% if mode == "admin" %}Générer un rétroplanning | Admin{% else %}Créer un rétroplanning en ligne : dates calculées et aperçu gratuit{% endif %}</title>
+{% if mode != "achat" %}<meta name="robots" content="noindex, nofollow">{% endif %}
+<link rel="canonical" href="{{ site_url }}/formulaire">
+<link rel="icon" href="/static/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/static/img/favicon-16x16.png"><link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png"><link rel="stylesheet" href="/static/css/tailwind.css?v={{ version_statique }}">
+</head>
+{% macro ligne(etape) %}
+<li data-etape class="border border-slate-200 rounded-lg p-3 bg-slate-50">
+<div class="flex justify-between items-center"><span data-numero class="text-xs font-bold text-slate-500">Étape</span>
+<button type="button" data-supprimer class="text-xs text-slate-500 underline p-1">Supprimer</button></div>
+<div class="grid grid-cols-2 sm:grid-cols-12 gap-2 mt-1">
+<input data-label name="etape_label" maxlength="100" value="{{ etape.label }}" placeholder="Ex : Validation du BAT" aria-label="Nom de l'étape" class="col-span-2 sm:col-span-6 border border-slate-300 rounded-md p-2 text-sm bg-white">
+<label class="sm:col-span-2 flex items-center border border-slate-300 rounded-md bg-white text-sm px-2"><span class="text-slate-500">J-</span><input data-jours type="number" min="0" max="3650" inputmode="numeric" value="{{ etape.jours if etape.jours is not none else '' }}" aria-label="Jours avant la date finale" class="w-full p-1 bg-transparent"></label>
+<input data-date type="date" name="etape_date" value="{{ etape.date }}" aria-label="Date de l'étape" class="sm:col-span-4 border border-slate-300 rounded-md p-2 text-sm bg-white">
+</div>
+<p data-alerte class="text-xs text-amber-700 mt-1" aria-live="polite"></p>
+</li>
+{% endmacro %}
+{% set champ = "mt-1 block w-full border border-slate-300 rounded-md p-2" %}
+<body class="bg-slate-50 text-slate-700 p-4 md:p-8">
+<div class="max-w-7xl mx-auto">
+<header class="mb-6">
+<a href="{{ '/admin/dashboard' if mode == 'admin' else '/' }}" class="text-sm font-semibold underline">← {{ "Administration" if mode == "admin" else "Accueil" }}</a>
+<h1 class="text-2xl md:text-3xl font-black text-slate-800 mt-3">{% if modele %}Rétroplanning : {{ modele.label|lower }}{% else %}Créer votre rétroplanning{% endif %}</h1>
+<p class="mt-1">Indiquez la date finale : les étapes se calent toutes seules, et l'aperçu se met à jour pendant la saisie.</p>
 </header>
-        <form action="/checkout" method="POST" class="space-y-6">
+{% if erreur %}<p role="alert" class="mb-6 border border-red-300 bg-red-50 text-red-700 rounded-lg p-4 font-semibold">{{ erreur }}</p>{% endif %}
 
-            <!-- ÉVÉNEMENT -->  
-            <div class="card p-6">  
-                <h2 class="text-xl font-semibold mb-4 dyn-text" style="color:#3F8078">Votre événement</h2>  
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">  
-                    <div>  
-                        <label class="block text-sm font-medium text-slate-700">Nom du client *</label>  
-                        <input type="text" name="client" required placeholder="Ex : Mairie de Lyon"  
-                               class="mt-1 block w-full rounded-md border-slate-300 shadow-sm border p-2">  
-                    </div>  
-                    <div>  
-                        <label class="block text-sm font-medium text-slate-700">Nom de l'événement *</label>  
-                        <input type="text" name="evenement" required placeholder="Ex : Salon du Marketing 2026"  
-                               class="mt-1 block w-full rounded-md border-slate-300 shadow-sm border p-2">  
-                    </div>  
-                </div>  
-            </div>
+<form id="formulaire" action="{{ action }}" method="POST" class="grid lg:grid-cols-2 gap-8 items-start">
+<div class="space-y-6 min-w-0">
 
-            <!-- ÉTAPES — toutes optionnelles sauf date_event -->  
-            <div class="card p-6">  
-                <h2 class="text-xl font-semibold mb-1 dyn-text" style="color:#3F8078">Vos étapes clés</h2>  
-                <p class="text-xs text-slate-400 mb-4">Remplissez uniquement les étapes dont vous avez besoin (minimum 1)</p>  
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+<section class="bg-white rounded-xl shadow p-5">
+<h2 class="text-lg font-bold text-slate-800">1. Votre projet</h2>
+<div class="grid sm:grid-cols-2 gap-4 mt-3">
+<label class="text-sm font-medium">Projet ou événement *<input name="evenement" required maxlength="120" value="{{ v.nom_evenement }}" placeholder="Ex : Salon du Marketing 2027" class="{{ champ }}"></label>
+<label class="text-sm font-medium">Client *<input name="client" required maxlength="120" value="{{ v.nom_client }}" placeholder="Ex : Mairie de Lyon" class="{{ champ }}"></label>
+<label class="text-sm font-medium">Date finale *<input type="date" name="date_event" required value="{{ v.date_event }}" class="{{ champ }}"></label>
+<label class="text-sm font-medium">Nom de cette date<input name="libelle_final" maxlength="80" value="{{ v.libelle_final or 'Jour J' }}" class="{{ champ }}"></label>
+</div>
+</section>
 
-                    <div class="p-3 border rounded-lg bg-slate-50">  
-                        <span class="text-xs font-bold text-slate-400 uppercase">Étape 1</span>  
-                        <input type="text" name="label1" placeholder="Ex : Validation commande" value="{{ etapes_initiales[0] if etapes_initiales and etapes_initiales|length > 0 else '' }}"  
-                               class="mt-1 block w-full text-sm border-slate-300 rounded-md border p-1 mb-2">  
-                        <input type="date" name="date1"  
-                               class="block w-full text-sm border-slate-300 rounded-md border p-1">  
-                    </div>
+<section class="bg-white rounded-xl shadow p-5">
+<h2 class="text-lg font-bold text-slate-800">2. Les étapes</h2>
+<p class="text-sm mt-1">« J-30 » signifie 30 jours avant la date finale. Changez le nombre de jours ou la date, l'autre suit.{% if modele %} Les délais proposés sont indicatifs : ajustez-les avec vos prestataires.{% endif %}</p>
+<div class="flex flex-wrap gap-x-6 gap-y-2 mt-3 text-sm">
+<label class="flex items-center gap-2"><input type="checkbox" id="eviter-feries" checked> Éviter week-ends et jours fériés</label>
+<label class="flex items-center gap-2"><input type="checkbox" id="jours-ouvres"> Compter en jours ouvrés</label>
+</div>
+<ol id="etapes" data-max="{{ max_etapes }}" class="space-y-3 mt-4">{% for etape in etapes %}{{ ligne(etape) }}{% endfor %}</ol>
+<template id="modele-etape">{{ ligne({"label": "", "jours": none, "date": ""}) }}</template>
+<button type="button" id="ajouter" class="mt-4 w-full border-2 border-dashed border-slate-300 rounded-lg py-3 font-semibold text-sm">+ Ajouter une étape</button>
+</section>
 
-                    <div class="p-3 border rounded-lg bg-slate-50">  
-                        <span class="text-xs font-bold text-slate-400 uppercase">Étape 2</span>  
-                        <input type="text" name="label2" placeholder="Ex : Validation BAT" value="{{ etapes_initiales[1] if etapes_initiales and etapes_initiales|length > 1 else '' }}"  
-                               class="mt-1 block w-full text-sm border-slate-300 rounded-md border p-1 mb-2">  
-                        <input type="date" name="date2"  
-                               class="block w-full text-sm border-slate-300 rounded-md border p-1">  
-                    </div>
+<section class="bg-white rounded-xl shadow p-5">
+<h2 class="text-lg font-bold text-slate-800">3. L'apparence</h2>
+<div class="grid sm:grid-cols-2 gap-4 mt-3">
+<label class="text-sm font-medium sm:col-span-2">Titre<input name="titre" maxlength="80" value="{{ v.titre or 'RÉTROPLANNING' }}" class="{{ champ }}"></label>
+{% for nom, libelle, defaut in [("c_main", "Couleur principale", "#3F8078"), ("c_alt", "Couleur secondaire", "#75A097")] %}
+<div class="text-sm font-medium"><label for="{{ nom }}">{{ libelle }}</label><div class="flex gap-2 mt-1"><input type="color" id="{{ nom }}-nuancier" value="{{ v[nom] or defaut }}" aria-label="{{ libelle }} : nuancier" class="w-12 h-10"><input id="{{ nom }}" name="{{ nom }}" value="{{ v[nom] or defaut }}" maxlength="7" class="w-full border border-slate-300 rounded-md p-2 uppercase"></div></div>
+{% endfor %}
+<div class="text-sm sm:col-span-2"><label for="logo-fichier" class="font-medium">Logo (PNG ou JPG, facultatif)</label><input type="file" id="logo-fichier" accept="image/png,image/jpeg" class="mt-1 block w-full text-sm"><input type="hidden" name="logo" value="{{ v.logo }}"><span id="logo-message" aria-live="polite"></span> <button type="button" id="logo-retirer" hidden class="underline">Retirer le logo</button></div>
+<label class="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="compte_a_rebours" value="1" {% if v.get("compte_a_rebours", true) %}checked{% endif %}> Afficher le compte à rebours (J-30) sous chaque étape</label>
+</div>
+<h3 class="font-bold text-slate-800 mt-5 text-sm">Pied de page (facultatif)</h3>
+<div class="grid sm:grid-cols-2 gap-3 mt-2">
+{% for nom, texte in [("footer_societe", "Nom de votre société"), ("phone", "Téléphone"), ("email_pied", "Email affiché"), ("web", "Site web")] %}<input name="{{ nom }}" maxlength="120" value="{{ v[nom] }}" placeholder="{{ texte }}" aria-label="{{ texte }}" class="border border-slate-300 rounded-md p-2 text-sm">{% endfor %}
+</div>
+</section>
+</div>
 
-                    <div class="p-3 border rounded-lg bg-slate-50">  
-                        <span class="text-xs font-bold text-slate-400 uppercase">Étape 3</span>  
-                        <input type="text" name="label3" placeholder="Ex : Production" value="{{ etapes_initiales[2] if etapes_initiales and etapes_initiales|length > 2 else '' }}"  
-                               class="mt-1 block w-full text-sm border-slate-300 rounded-md border p-1 mb-2">  
-                        <input type="date" name="date3"  
-                               class="block w-full text-sm border-slate-300 rounded-md border p-1">  
-                    </div>
-
-                    <div class="p-3 border rounded-lg bg-slate-50">  
-                        <span class="text-xs font-bold text-slate-400 uppercase">Étape 4</span>  
-                        <input type="text" name="label4" placeholder="Ex : Expédition" value="{{ etapes_initiales[3] if etapes_initiales and etapes_initiales|length > 3 else '' }}"  
-                               class="mt-1 block w-full text-sm border-slate-300 rounded-md border p-1 mb-2">  
-                        <input type="date" name="date4"  
-                               class="block w-full text-sm border-slate-300 rounded-md border p-1">  
-                    </div>
-
-                    <div class="p-3 border rounded-lg bg-slate-50">  
-                        <span class="text-xs font-bold text-slate-400 uppercase">Étape 5</span>  
-                        <input type="text" name="label5" placeholder="Ex : Contrôle qualité" value="{{ etapes_initiales[4] if etapes_initiales and etapes_initiales|length > 4 else '' }}"  
-                               class="mt-1 block w-full text-sm border-slate-300 rounded-md border p-1 mb-2">  
-                        <input type="date" name="date5"  
-                               class="block w-full text-sm border-slate-300 rounded-md border p-1">  
-                    </div>
-
-                    <div class="p-3 border rounded-lg bg-slate-50">  
-                        <span class="text-xs font-bold text-slate-400 uppercase">Étape 6</span>  
-                        <input type="text" name="label6" placeholder="Ex : Livraison finale" value="{{ etapes_initiales[5] if etapes_initiales and etapes_initiales|length > 5 else '' }}"  
-                               class="mt-1 block w-full text-sm border-slate-300 rounded-md border p-1 mb-2">  
-                        <input type="date" name="date6"  
-                               class="block w-full text-sm border-slate-300 rounded-md border p-1">  
-                    </div>
-
-                </div>  
-                <div class="mt-6 p-4 bg-teal-50 border border-teal-200 rounded-lg">  
-                    <label class="block text-sm font-bold dyn-text" style="color:#3F8078">DATE DE L'ÉVÉNEMENT (Obligatoire)</label>  
-                    <input type="date" name="date_event" required  
-                           class="mt-1 block w-full rounded-md border-teal-300 border p-2">  
-                </div>  
-            </div>
-
-            <!-- COULEURS -->  
-            <div class="card p-6">  
-                <h2 class="text-xl font-semibold mb-4 dyn-text" style="color:#3F8078">Couleurs de votre charte</h2>  
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">  
-                    <div>  
-                        <label class="block text-sm font-medium text-slate-700 mb-2">Couleur principale</label>  
-                        <div class="flex items-center gap-3">  
-                            <input type="color" id="cp-picker" value="#3F8078"  
-                                   class="w-12 h-10 rounded cursor-pointer border-0 p-0">  
-                            <input type="text" id="cp-hex" name="c_main" value="#3F8078" maxlength="7"  
-                                   class="flex-1 border rounded-md p-2 text-sm font-mono uppercase">  
-                        </div>  
-                    </div>  
-                    <div>  
-                        <label class="block text-sm font-medium text-slate-700 mb-2">Couleur secondaire</label>  
-                        <div class="flex items-center gap-3">  
-                            <input type="color" id="cs-picker" value="#75A097"  
-                                   class="w-12 h-10 rounded cursor-pointer border-0 p-0">  
-                            <input type="text" id="cs-hex" name="c_alt" value="#75A097" maxlength="7"  
-                                   class="flex-1 border rounded-md p-2 text-sm font-mono uppercase">  
-                        </div>  
-                    </div>  
-                </div>  
-                <div class="mt-4">  
-                    <p class="text-xs text-slate-500 mb-2">Aperçu de la timeline :</p>  
-                    <div class="flex rounded-full overflow-hidden h-4 w-full">  
-                        <div id="pv1" class="flex-1" style="background:#3F8078;"></div>  
-                        <div id="pv2" class="flex-1" style="background:#75A097;"></div>  
-                        <div id="pv3" class="flex-1" style="background:#3F8078;"></div>  
-                        <div id="pv4" class="flex-1" style="background:#75A097;"></div>  
-                    </div>  
-                </div>  
-            </div>
-
-            <!-- PIED DE PAGE -->  
-            <div class="card p-6">  
-                <h2 class="text-xl font-semibold mb-4 dyn-text" style="color:#3F8078">Pied de page du rétroplanning</h2>  
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">  
-                    <input type="text" name="footer_societe" placeholder="Nom de votre société"  
-                           class="block w-full rounded-md border-slate-300 border p-2">  
-                    <input type="text" name="phone" placeholder="Ex : 04 99 13 63 33"  
-                           class="block w-full rounded-md border-slate-300 border p-2">  
-                    <div>
-                        <label class="block text-xs font-medium text-slate-500">Email *</label>
-                        <input type="email" name="email" required placeholder="Ex : contact@societe.fr"  
-                               class="mt-1 block w-full rounded-md border-slate-300 border p-2">  
-                        <p class="text-xs text-slate-400 mt-1">Utilisez l'email de votre abonnement si vous êtes abonné.</p>
-                    </div>  
-                    <input type="text" name="web" placeholder="Ex : www.societe.fr"  
-                           class="block w-full rounded-md border-slate-300 border p-2">  
-                </div>  
-            </div>
-
-            <p class="text-sm text-slate-600 text-center">
-                Votre téléchargement : une image PNG haute définition, avec vos couleurs et vos coordonnées.
-                Vérifiez vos textes et vos dates avant de continuer : l’image exportée ne contient pas de tâches éditables.
-            </p>
-
-            <label class="flex items-start gap-3 text-sm text-slate-600 max-w-2xl mx-auto">
-                <input type="checkbox" name="cgv" value="oui" required class="mt-1">
-                <span>J'accepte les <a href="/cgv" target="_blank" class="underline">conditions générales de vente</a>. Je demande à recevoir mon fichier immédiatement et je reconnais perdre mon droit de rétractation de 14 jours.</span>
-            </label>
-
-            <!-- BOUTON -->  
-            <div class="text-center">  
-                <p class="text-sm text-slate-500 mb-3">Besoin de plusieurs rétroplannings ? <a href="/tarifs" class="underline hover:text-slate-700">Voir les abonnements dès 9,90 € HT (11,88 € TTC)/mois</a></p>  
-                <button type="submit" id="btn-submit"  
-                        class="text-white font-bold py-4 px-10 rounded-full shadow-lg transition transform hover:scale-105"  
-                        style="background-color:#3F8078">  
-                    GÉNÉRER MON PNG
-                </button>  
-                <p class="text-slate-400 text-xs mt-2"><svg class="icon-inline" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Paiement sécurisé</p>  
-            </div>  
-        </form>  
-    </div>
-
-<script>  
-function isHex(h) { return /^#[0-9A-Fa-f]{6}$/.test(h); }
-
-function applyC1(hex) {  
-    if (!isHex(hex)) return;  
-    document.getElementById('cp-picker').value = hex;  
-    document.getElementById('cp-hex').value = hex.toUpperCase();  
-    document.querySelectorAll('.dyn-text').forEach(el => el.style.color = hex);  
-    document.getElementById('btn-submit').style.backgroundColor = hex;  
-    document.getElementById('pv1').style.background = hex;  
-    document.getElementById('pv3').style.background = hex;  
-}
-
-function applyC2(hex) {  
-    if (!isHex(hex)) return;  
-    document.getElementById('cs-picker').value = hex;  
-    document.getElementById('cs-hex').value = hex.toUpperCase();  
-    document.getElementById('pv2').style.background = hex;  
-    document.getElementById('pv4').style.background = hex;  
-}
-
-document.getElementById('cp-picker').addEventListener('input', e => applyC1(e.target.value));  
-document.getElementById('cp-hex').addEventListener('input',   e => applyC1(e.target.value));  
-document.getElementById('cs-picker').addEventListener('input', e => applyC2(e.target.value));  
-document.getElementById('cs-hex').addEventListener('input',   e => applyC2(e.target.value));  
-</script>  
-{% include "_legal_links.html" %}
-{% include "_mesure.html" %}
+<div class="lg:sticky lg:top-6 space-y-6 min-w-0">
+<section class="bg-white rounded-xl shadow p-4">
+<h2 class="text-lg font-bold text-slate-800">Aperçu</h2>
+<img id="apercu-image" hidden width="1200" height="675" alt="Aperçu de votre rétroplanning" class="w-full h-auto mt-3 border border-slate-200 rounded-lg">
+<p id="apercu-etat" class="text-sm mt-3" aria-live="polite">Indiquez la date finale pour voir votre frise.</p>
+</section>
+<section class="bg-white rounded-xl shadow p-5">
+{% if mode == "admin" %}
+<label class="text-sm font-medium">Format<select name="format" class="{{ champ }}"><option value="png">PNG</option><option value="pdf">PDF</option><option value="pptx">PowerPoint</option></select></label>
+<button class="mt-4 w-full bg-teal-600 text-white font-bold py-4 rounded-full">Télécharger gratuitement</button>
+{% else %}
+<h2 class="text-lg font-bold text-slate-800">Recevoir mes fichiers</h2>
+<p class="text-sm mt-1">PowerPoint modifiable, PDF prêt à imprimer et image PNG, sans filigrane ni mention du site.</p>
+<label class="block text-sm font-medium mt-4">Votre email *<input type="email" name="email" required value="{{ v.email }}" placeholder="contact@societe.fr" autocomplete="email" class="{{ champ }}"></label>
+<p class="text-xs text-slate-500 mt-1">Pour recevoir vos fichiers et la facture. Abonné ? Utilisez l'email de votre abonnement.</p>
+<label class="flex items-start gap-3 text-sm mt-4"><input type="checkbox" name="cgv" value="oui" required class="mt-1">
+<span>J'accepte les <a href="/cgv" target="_blank" class="underline">conditions générales de vente</a>. Je demande à recevoir mes fichiers immédiatement et je reconnais perdre mon droit de rétractation de 14 jours.</span></label>
+<button class="mt-5 w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-4 rounded-full">Obtenir mes fichiers : {{ prix }} € TTC</button>
+<p class="text-xs text-slate-500 text-center mt-3">Paiement sécurisé par Stripe · Inclus dans les abonnements · <a href="/tarifs" class="underline">Voir les abonnements</a></p>
+{% endif %}
+</section>
+</div>
+</form>
+{% if mode != "admin" %}{% include "_legal_links.html" %}{% endif %}
+</div>
+{% if mode != "admin" %}{% include "_mesure.html" %}
 <script>
 compter('formulaire'); suivre('ouverture_formulaire');
-document.querySelector('form[action="/checkout"]').addEventListener('submit', function () { suivre('begin_checkout', { currency: 'EUR', value: 2 }); });
-</script>
-</body>  
-</html> 
-
+document.getElementById('formulaire').addEventListener('submit', function () { suivre('begin_checkout', { currency: 'EUR', value: 2 }); });
+</script>{% endif %}
+<script src="/static/js/formulaire.js?v={{ version_statique }}"></script>
+</body>
+</html>

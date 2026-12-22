@@ -7,7 +7,7 @@
 <meta name="description" content="Démarrez votre rétroplanning à partir d'un modèle prêt à l'emploi : mariage, salon professionnel, lancement de produit, événement associatif et plus.">
 <link rel="canonical" href="{{ site_url }}/modeles">
 {% with og_title="Modèles de rétroplanning par type de projet", og_description="Mariage, salon, lancement de produit, déménagement, travaux, recrutement : partez d'un modèle prêt à l'emploi.", og_url=site_url ~ '/modeles' %}{% include "_social_meta.html" %}{% endwith %}
-<link rel="icon" href="/static/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/static/img/favicon-16x16.png"><link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png"><link rel="stylesheet" href="/static/css/tailwind.css">
+<link rel="icon" href="/static/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/static/img/favicon-16x16.png"><link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png"><link rel="stylesheet" href="/static/css/tailwind.css?v={{ version_statique }}">
 <style>
 body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
 .card { background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
@@ -35,7 +35,7 @@ Choisissez un modèle pour démarrer avec les étapes clés déjà en place — 
 <a href="{{ url_for('index', modele=modele.slug) }}"
    class="card p-5 flex flex-col items-center gap-2 text-center hover:shadow-lg transition transform hover:-translate-y-1">
   <span class="text-sm font-semibold text-slate-700">{{ modele.label }}</span>
-  <span class="text-xs text-slate-400">{{ modele.etapes|length - 2 }} étapes clés</span>
+  <span class="text-xs text-slate-400">{{ modele.jours|length }} étapes, dates calculées</span>
 </a>
 {% endfor %}
 
@@ -51,7 +51,7 @@ Vous pourrez renommer, déplacer, supprimer ou ajouter des étapes une fois le m
 
 <section class="mt-14 text-slate-700">
 <h2 class="text-2xl font-bold text-slate-800">Comment fonctionnent les modèles de rétroplanning</h2>
-<p class="mt-3">Un modèle de rétroplanning pose à l'avance les jalons classiques d'un type de projet. Vous saisissez la date finale, ajustez les dates de chaque étape en remontant le temps, puis téléchargez une frise en image haute définition, à vos couleurs et sans mention de Rétroplanning.eu. Chaque modèle commence par « Lancement du projet » et se termine par le « Jour J » ; les étapes intermédiaires se renomment, se déplacent ou se suppriment librement.</p>
+<p class="mt-3">Un modèle de rétroplanning pose à l'avance les jalons classiques d'un type de projet. Vous saisissez la date finale : la date de chaque étape se calcule en remontant le temps, et vous l'ajustez librement. Vous téléchargez ensuite une frise en PowerPoint, PDF et PNG, à vos couleurs et sans mention de Rétroplanning.eu. Les étapes se renomment, se déplacent, s'ajoutent ou se suppriment librement. Les délais proposés sont indicatifs.</p>
 <h2 class="text-2xl font-bold text-slate-800 mt-10">Les {{ modeles|length }} modèles en détail</h2>
 <div class="grid md:grid-cols-2 gap-4 mt-5">
 {% for modele in modeles %}
