@@ -32,7 +32,7 @@ TEST_ENV = {
 
 APP_MODULES = [
     "app", "billing", "routes_billing", "models_billing", "email_verification",
-    "orders", "suivi", "routes_legal",
+    "orders", "suivi", "routes_legal", "espace",
 ]
 
 

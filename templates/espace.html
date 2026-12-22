@@ -1,0 +1,16 @@
+{% with titre="Mes rétroplannings", chemin="/espace", noindex=true %}{% include "_page_simple_debut.html" %}{% endwith %}
+<div class="flex flex-wrap items-center justify-between gap-3 text-sm">
+<p>{{ email }}{% if acces.plan == "starter_10" %} · {{ acces.remaining }} création{{ "s" if acces.remaining != 1 }} restante{{ "s" if acces.remaining != 1 }} ce mois-ci{% elif acces.plan == "illimite" %} · Créations illimitées{% endif %}</p>
+<div class="flex gap-4"><form method="POST" action="/mon-compte"><input type="hidden" name="email" value="{{ email }}"><button class="underline">Factures et abonnement</button></form><form method="POST" action="/espace/deconnexion"><button class="underline">Se déconnecter</button></form></div>
+</div>
+{% if actif %}<a href="/modeles" class="inline-block mt-6 bg-teal-600 text-white font-bold py-3 px-6 rounded-full">Nouveau rétroplanning</a>
+<p class="text-sm text-slate-500 mt-3">Modifier un planning existant ne consomme pas de création.</p>
+{% else %}<p class="mt-6 border border-amber-300 bg-amber-50 rounded-lg p-4">Votre abonnement n'est plus actif. Vos plannings restent consultables et téléchargeables pendant un an. <a href="/tarifs" class="underline font-semibold">Se réabonner</a></p>{% endif %}
+{% if plannings %}<ul class="mt-6 divide-y divide-slate-200">{% for p in plannings %}{% set d = p.contenu %}
+<li class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div class="min-w-0"><a href="{{ url_for('espace.planning', reference=p.reference) }}" class="font-bold text-slate-800 underline break-words">{{ d.nom_evenement }}</a><p class="text-sm">{{ d.nom_client }} · {{ d.libelle_final or "Jour J" }} le {{ p.etapes[-1].date.strftime("%d/%m/%Y") }}</p>
+<p class="text-sm text-slate-500">{% if p.prochaine %}Prochaine étape : {{ p.prochaine.label }}, le {{ p.prochaine.date.strftime("%d/%m/%Y") }}{% else %}Terminé{% endif %}{% if p.valide_le %} · Validé par {{ p.valide_par }}{% elif p.partage %} · En attente de validation{% endif %}</p></div>
+<div class="flex gap-4 text-sm shrink-0"><a class="underline" href="{{ url_for('espace.planning', reference=p.reference) }}">Ouvrir</a>{% if actif %}<a class="underline" href="{{ url_for('espace.copie', reference=p.reference) }}">Dupliquer</a>{% endif %}</div>
+</li>{% endfor %}</ul>
+{% else %}<p class="mt-8">Vous n'avez pas encore de planning enregistré. Le prochain que vous créerez apparaîtra ici.</p>{% endif %}
+{% include "_page_simple_fin.html" %}

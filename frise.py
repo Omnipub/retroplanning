@@ -236,6 +236,11 @@ def png(planning):
     return _octets(_image(planning, 3).resize((3200, 1800), Image.LANCZOS), format="PNG", dpi=(240, 240))
 
 
+def ecran(planning):
+    """Image pour une page web : sans filigrane, plus legere que le PNG final."""
+    return _octets(_image(planning, 2).resize((1600, 900), Image.LANCZOS), format="PNG")
+
+
 def apercu(planning):
     """Apercu gratuit : petite taille et filigrane, impropre a l'usage final."""
     image = _image(planning, 1).resize((1200, 675), Image.LANCZOS).convert("RGBA")

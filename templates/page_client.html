@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
+<title>{{ data.nom_evenement }}</title><link rel="stylesheet" href="/static/css/tailwind.css"></head>
+<body class="bg-slate-50 text-slate-700 p-4 md:p-8"><main class="max-w-5xl mx-auto">
+<h1 class="text-2xl md:text-3xl font-black text-slate-800">{{ data.nom_evenement }}</h1><p>{{ data.nom_client }}{% if data.footer_societe %} · Planning proposé par {{ data.footer_societe }}{% endif %}</p>
+<img src="/p/{{ lien }}/frise.png?v={{ version }}" width="1600" height="900" alt="Frise du planning, détaillée dans la liste ci-dessous" class="w-full h-auto mt-6 border border-slate-200 rounded-xl">
+<ol class="mt-6 bg-white rounded-xl shadow divide-y divide-slate-200">{% for e in planning.etapes %}<li class="flex justify-between gap-4 p-4{% if loop.last %} font-bold{% endif %}"><span>{{ e.label }}</span><time datetime="{{ e.date.strftime('%Y-%m-%d') }}" class="shrink-0">{{ e.date.strftime("%d/%m/%Y") }}</time></li>{% endfor %}</ol>
+<section class="mt-6 bg-white rounded-xl shadow p-5">
+{% if planning.valide_le %}<p class="font-bold text-teal-700">Planning validé par {{ planning.valide_par }} le {{ planning.valide_le.strftime("%d/%m/%Y") }}.</p>
+{% else %}<h2 class="font-bold text-slate-800 text-lg">Ce planning vous convient ?</h2>
+{% if erreur %}<p role="alert" class="text-red-600 mt-2">{{ erreur }}</p>{% endif %}
+<form method="POST" class="mt-3 flex flex-col sm:flex-row gap-3"><input type="hidden" name="version" value="{{ version }}"><input name="nom" required maxlength="120" aria-label="Votre nom" placeholder="Votre nom et prénom" class="flex-1 border border-slate-300 rounded-md p-3"><button class="bg-teal-600 text-white font-bold py-3 px-6 rounded-full">Valider ce planning</button></form>
+<p class="text-sm text-slate-500 mt-3">Pour demander une modification, répondez directement à la personne qui vous a envoyé ce lien. Votre nom lui est transmis avec la validation.</p>{% endif %}
+</section></main></body></html>

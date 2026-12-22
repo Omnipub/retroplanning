@@ -139,17 +139,20 @@ def _serializer():
     return URLSafeTimedSerializer(current_app.secret_key, salt="subscriber-email-verified")
 
 
-def cookie_confirms_email(email):
-    """True si ce navigateur a deja prouve, il y a moins de 30 jours, qu'il
-    possede cet email (signature verifiee, donc infalsifiable sans secret_key)."""
+def verified_email():
+    """Email dont ce navigateur a prouve la possession il y a moins de 30 jours
+    (signature verifiee, donc infalsifiable sans secret_key), ou None."""
     token = request.cookies.get(VERIFIED_EMAIL_COOKIE)
     if not token:
-        return False
+        return None
     try:
-        cookie_email = _serializer().loads(token, max_age=VERIFIED_EMAIL_COOKIE_MAX_AGE)
+        return _serializer().loads(token, max_age=VERIFIED_EMAIL_COOKIE_MAX_AGE)
     except (BadSignature, SignatureExpired):
-        return False
-    return cookie_email == email.strip().lower()
+        return None
+
+
+def cookie_confirms_email(email):
+    return bool(email) and verified_email() == email.strip().lower()
 
 
 def set_verified_email_cookie(response, email):
