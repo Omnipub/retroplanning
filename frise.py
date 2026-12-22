@@ -273,13 +273,16 @@ def pdf(planning):
             pdfmetrics.registerFont(TTFont(nom, os.path.join(FONTS, nom + ".ttf")))
     pw, ph = landscape(A4)
     k = pw / L
-    haut = (ph + H * k) / 2
+    # La feuille A4 est plus haute que la frise (16:9) : bandeau en haut de page,
+    # pied en bas, et la frise centree entre les deux.
+    reste = ph - H * k
     sortie = io.BytesIO()
     c = canvas.Canvas(sortie, pagesize=(pw, ph))
     c.setTitle(planning["titre"])
 
     def y(v):
-        return haut - v * k
+        decalage = 0 if v <= 160 else reste if v >= 836 else reste / 2
+        return ph - decalage - v * k
 
     for f in composer(planning):
         if f["t"] in ("rect", "rond"):

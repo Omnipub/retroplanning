@@ -24,7 +24,7 @@
 <body class="bg-slate-50 text-slate-700 p-4 md:p-8">
 <div class="max-w-7xl mx-auto">
 <header class="mb-6">
-<a href="{{ {'admin': '/admin/dashboard', 'abonne': '/espace'}.get(mode, '/') }}" class="text-sm font-semibold underline">← {{ {"admin": "Administration", "abonne": "Mes rétroplannings"}.get(mode, "Accueil") }}</a>
+<div class="flex justify-between gap-4"><a href="{{ {'admin': '/admin/dashboard', 'abonne': '/espace'}.get(mode, '/') }}" class="text-sm font-semibold underline">← {{ {"admin": "Administration", "abonne": "Mes rétroplannings"}.get(mode, "Accueil") }}</a>{% if mode not in ("admin", "abonne") %}<a href="/espace" class="text-sm font-semibold underline">Déjà abonné ? Mon espace</a>{% endif %}</div>
 <h1 class="text-2xl md:text-3xl font-black text-slate-800 mt-3">{% if modele %}Rétroplanning : {{ modele.label|lower }}{% elif planning %}{{ v.nom_evenement }}{% elif copie %}Copie de « {{ v.nom_evenement }} »{% else %}Créer votre rétroplanning{% endif %}</h1>
 <p class="mt-1">Indiquez la date finale : les étapes se calent toutes seules, et l'aperçu se met à jour pendant la saisie.</p>
 </header>
@@ -106,7 +106,21 @@
 <section class="bg-white rounded-xl shadow p-5"><h2 class="text-lg font-bold text-slate-800">Faire valider par le client</h2>
 {% if planning.partage %}{% set url = site_url ~ url_for('espace.page_client', lien=planning.partage) %}
 <p class="text-sm mt-1">{% if planning.valide_le %}<strong class="text-teal-700">Validé par {{ planning.valide_par }} le {{ planning.valide_le.strftime("%d/%m/%Y") }}.</strong>{% else %}En attente de validation. Envoyez ce lien à votre client :{% endif %}</p>
-<div class="flex gap-2 mt-3"><input id="lien-client" readonly value="{{ url }}" aria-label="Lien pour le client" class="flex-1 min-w-0 border border-slate-300 rounded-md p-2 text-sm"><button type="button" onclick="var c=document.getElementById('lien-client');c.select();(navigator.clipboard?navigator.clipboard.writeText(c.value):Promise.reject()).catch(function(){document.execCommand('copy')});this.textContent='Copié'" class="bg-slate-200 font-bold px-4 rounded-full text-sm">Copier</button></div>
+{# Pas de champ de saisie : les gestionnaires de mots de passe le prenaient pour un
+   identifiant et remplacaient le lien. #}
+<div class="flex gap-2 mt-3 items-center"><a id="lien-client" href="{{ url }}" target="_blank" rel="noopener" class="flex-1 min-w-0 border border-slate-300 rounded-md p-2 text-sm break-all underline">{{ url }}</a><button type="button" id="copier-lien" class="bg-slate-200 font-bold py-2 px-4 rounded-full text-sm shrink-0">Copier</button></div>
+<script>
+document.getElementById('copier-lien').addEventListener('click', function () {
+  var bouton = this, lien = document.getElementById('lien-client');
+  function fini(ok) { bouton.textContent = ok ? 'Copié' : 'Lien sélectionné : Ctrl+C'; setTimeout(function () { bouton.textContent = 'Copier'; }, 2500); }
+  function secours() {
+    var zone = document.createRange(); zone.selectNodeContents(lien);
+    var selection = getSelection(); selection.removeAllRanges(); selection.addRange(zone);
+    fini(document.execCommand('copy'));
+  }
+  if (navigator.clipboard) navigator.clipboard.writeText(lien.href).then(function () { fini(true); }, secours); else secours();
+});
+</script>
 <form method="POST" action="{{ url_for('espace.partage', reference=planning.reference) }}" class="mt-3"><button name="action" value="desactiver" class="underline text-sm">Désactiver ce lien</button></form>
 {% else %}<p class="text-sm mt-1">Votre client voit la frise et la liste des dates, puis valide en un clic. Vous êtes prévenu par email. La page ne mentionne pas Rétroplanning.eu.</p>
 <form method="POST" action="{{ url_for('espace.partage', reference=planning.reference) }}" class="mt-3"><button name="action" value="activer" class="bg-slate-200 text-slate-800 font-bold py-3 px-6 rounded-full">Créer le lien</button></form>{% endif %}

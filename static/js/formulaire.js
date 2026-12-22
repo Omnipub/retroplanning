@@ -58,6 +58,7 @@
     l.forEach(function (ligne, i) {
       var d = lire(champ(ligne, 'date').value), m = '';
       if (d && fin && d > fin) m = 'Après la date finale';
+      else if (d && fin && ecrire(d) === ecrire(fin)) m = 'Même jour que la date finale : à avancer ?';
       else if (d && d < auj && champ(ligne, 'label').value.trim()) m = 'Date déjà passée : délai à raccourcir ?';
       champ(ligne, 'alerte').textContent = m;
       champ(ligne, 'numero').textContent = 'Étape ' + (i + 1);
