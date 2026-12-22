@@ -160,3 +160,11 @@ def test_commande_d_abonne_non_connecte_retrouvee_dans_l_espace(app_module, clie
     client.get(f"/success?token={token}&abonne=1")
     _connecter(app_module, client)
     assert client.get("/espace").get_data(as_text=True).count("Evenement Test") == 1
+
+
+def test_lien_client_hors_de_portee_des_gestionnaires_de_mots_de_passe(abonne):
+    url = _creer(abonne)
+    abonne.post(url + "/partage", data={"action": "activer"})
+    page = abonne.get(url).get_data(as_text=True)
+    assert '<a id="lien-client" href="https://www.retroplanning.eu/p/' in page
+    assert '<input id="lien-client"' not in page
