@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
-<title>{{ data.nom_evenement }}</title><link rel="stylesheet" href="/static/css/tailwind.css"></head>
+<title>{{ data.nom_evenement }}</title><link rel="stylesheet" href="/static/css/tailwind.css?v={{ version_statique }}"></head>
 <body class="bg-slate-50 text-slate-700 p-4 md:p-8"><main class="max-w-5xl mx-auto">
 <h1 class="text-2xl md:text-3xl font-black text-slate-800">{{ data.nom_evenement }}</h1><p>{{ data.nom_client }}{% if data.footer_societe %} · Planning proposé par {{ data.footer_societe }}{% endif %}</p>
 <img src="/p/{{ lien }}/frise.png?v={{ version }}" width="1600" height="900" alt="Frise du planning, détaillée dans la liste ci-dessous" class="w-full h-auto mt-6 border border-slate-200 rounded-xl">
