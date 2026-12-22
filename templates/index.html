@@ -6,7 +6,7 @@
 <title>{% if mode == "admin" %}Générer un rétroplanning | Admin{% else %}Créer un rétroplanning en ligne : dates calculées et aperçu gratuit{% endif %}</title>
 {% if mode != "achat" %}<meta name="robots" content="noindex, nofollow">{% endif %}
 <link rel="canonical" href="{{ site_url }}/formulaire">
-<link rel="icon" href="/static/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/static/img/favicon-16x16.png"><link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png"><link rel="stylesheet" href="/static/css/tailwind.css">
+<link rel="icon" href="/static/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/static/img/favicon-16x16.png"><link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png"><link rel="stylesheet" href="/static/css/tailwind.css?v={{ version_statique }}">
 </head>
 {% macro ligne(etape) %}
 <li data-etape class="border border-slate-200 rounded-lg p-3 bg-slate-50">
@@ -102,6 +102,6 @@
 compter('formulaire'); suivre('ouverture_formulaire');
 document.getElementById('formulaire').addEventListener('submit', function () { suivre('begin_checkout', { currency: 'EUR', value: 2 }); });
 </script>{% endif %}
-<script src="/static/js/formulaire.js?v=1"></script>
+<script src="/static/js/formulaire.js?v={{ version_statique }}"></script>
 </body>
 </html>

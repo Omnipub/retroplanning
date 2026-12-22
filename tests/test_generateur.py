@@ -120,3 +120,8 @@ def test_ancienne_commande_toujours_telechargeable(app_module, client):  # noqa:
         app_module.save_order("abc", ancienne)
         assert app_module.planning_visuel(ancienne)["pied"] == "a@b.fr"
     assert client.get("/download/png/abc").status_code == 200
+
+
+@pytest.mark.parametrize("page", ["/", "/formulaire", "/cgv", "/blog", "/admin"])
+def test_feuille_de_style_versionnee(app_module, client, page):  # noqa: F811
+    assert f"tailwind.css?v={app_module.VERSION_STATIQUE}" in client.get(page).get_data(as_text=True)
