@@ -428,9 +428,29 @@ def ressources():
     return render_template("ressources.html", ressources_faqs=RESSOURCES_FAQS)
 
 
+EVENT_FAQS = [
+    {
+        "question": "Combien de temps à l'avance préparer un événement professionnel ?",
+        "answer": "Comptez environ 3 mois pour un salon professionnel (jusqu'à 6 mois avec un stand ou des objets fabriqués sur mesure), environ 4 mois pour une conférence ou un séminaire et 2 à 3 mois pour une soirée d'entreprise. Le rétroplanning permet de vérifier, dès le départ, si le délai disponible est suffisant.",
+    },
+    {
+        "question": "Quelles étapes mettre dans un rétroplanning événementiel ?",
+        "answer": "Les jalons qui conditionnent la suite : réservation du lieu et des prestataires, validation des supports de communication, lancement de la production (impression, objets publicitaires, signalétique), logistique et briefing des équipes, puis le jour J. Cinq à huit jalons suffisent pour une frise lisible.",
+    },
+    {
+        "question": "Combien de temps avant un salon commander ses goodies ?",
+        "answer": "Six à huit semaines avant le salon pour des produits marqués en Europe, et au moins trois mois pour des produits fabriqués sur mesure en Asie. Ce délai couvre le devis, le BAT, la fabrication, le transport et une marge de sécurité.",
+    },
+    {
+        "question": "Quel outil utiliser pour faire un rétroplanning événementiel ?",
+        "answer": "Un tableur suffit pour calculer les dates limites : notre modèle Excel gratuit le fait automatiquement. Pour un document à présenter à un client, le générateur en ligne de Rétroplanning.eu produit une frise en image haute définition à vos couleurs, dès 2,40 € TTC et sans création de compte. Pour un projet de plusieurs dizaines de tâches, un diagramme de Gantt complète le rétroplanning.",
+    },
+]
+
+
 @app.route("/retroplanning-evenementiel")
 def retroplanning_evenementiel():
-    return render_template("retroplanning_evenementiel.html")
+    return render_template("retroplanning_evenementiel.html", event_faqs=EVENT_FAQS)
 
 
 @app.route("/formulaire")
@@ -965,7 +985,7 @@ def robots():
 
 STATIC_PAGES_LASTMOD = {
     "/": "2026-12-22",
-    "/retroplanning-evenementiel": "2026-10-20",
+    "/retroplanning-evenementiel": "2026-12-22",
     "/modeles": "2026-12-22",
     "/tarifs": "2026-10-20",
     "/ressources": "2026-12-22",

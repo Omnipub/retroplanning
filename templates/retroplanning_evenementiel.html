@@ -12,8 +12,8 @@ gtag('config', '{{ ga_id }}');
 {% endif %}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Rétroplanning événementiel : créez votre planning en ligne</title>
-<meta name="description" content="Créez votre rétroplanning événementiel en ligne : planifiez vos étapes jusqu'au jour J. Export PNG HD à 2,40 € TTC à l'acte.">
+<title>Rétroplanning événementiel : méthode, délais et exemple</title>
+<meta name="description" content="Rétroplanning événementiel : étapes clés, délais par type d'événement, exemple daté et erreurs à éviter. Créez votre frise en ligne, export PNG HD dès 2,40 € TTC.">
 <link rel="canonical" href="{{ site_url }}/retroplanning-evenementiel">
 {% with og_title="Rétroplanning événementiel : planifiez jusqu'au jour J", og_description="Méthode, étapes clés et exemple pour organiser un événement à rebours de sa date, avec un générateur en ligne.", og_url=site_url ~ '/retroplanning-evenementiel', og_image=site_url ~ '/static/img/exemple-evenementiel.png' %}{% include "_social_meta.html" %}{% endwith %}
 <link rel="icon" href="/static/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/static/img/favicon-16x16.png"><link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png"><link rel="stylesheet" href="/static/css/tailwind.css">
@@ -27,6 +27,15 @@ gtag('config', '{{ ga_id }}');
   "itemListElement": [
     { "@type": "ListItem", "position": 1, "name": "Accueil", "item": "{{ site_url }}/" },
     { "@type": "ListItem", "position": 2, "name": "Rétroplanning événementiel", "item": "{{ site_url }}/retroplanning-evenementiel" }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [{% for faq in event_faqs %}
+    {"@type": "Question", "name": {{ faq.question|tojson }}, "acceptedAnswer": {"@type": "Answer", "text": {{ faq.answer|tojson }}}}{% if not loop.last %},{% endif %}{% endfor %}
   ]
 }
 </script>
@@ -111,6 +120,29 @@ votre propre événement.
 <figcaption>Exemple fictif produit avec notre générateur, correspondant aux échéances ci-dessus. Cliquez pour ouvrir le PNG en grand. Vous choisissez vos propres dates et couleurs.</figcaption>
 </figure>
 
+<h2>Combien de temps à l'avance préparer son événement ?</h2>
+<p>Le bon délai dépend du type d'événement et de ce qu'il faut produire. Voici des repères indicatifs, qui correspondent aux modèles proposés par le générateur :</p>
+<ul class="list-disc pl-5">
+<li><strong>Salon professionnel</strong> : 3 mois au minimum, jusqu'à 6 mois si le stand ou les objets publicitaires sont fabriqués sur mesure.</li>
+<li><strong>Conférence ou séminaire</strong> : environ 4 mois, pour réserver le lieu, confirmer les intervenants et lancer la communication.</li>
+<li><strong>Soirée ou événement interne</strong> : 2 à 3 mois.</li>
+<li><strong>Lancement de produit</strong> : environ 2 mois pour la partie communication, supports et presse.</li>
+<li><strong>Événement associatif ou caritatif</strong> : environ 3 mois, le temps de trouver des sponsors et des bénévoles.</li>
+<li><strong>Mariage</strong> : environ 12 mois, la réservation du lieu étant le premier jalon.</li>
+</ul>
+
+<h2>Les délais de production à ne pas sous-estimer</h2>
+<p>Dans un rétroplanning événementiel, les étapes les plus rigides sont souvent celles de production : impression, signalétique, objets publicitaires, textile. Elles dépendent d'un fournisseur et d'une validation de BAT, et ne se rattrapent pas une fois la date passée.</p>
+<p>Pour des goodies, comptez six à huit semaines avant l'événement pour des produits marqués en Europe, et au moins trois mois pour des produits fabriqués sur mesure en Asie. Le détail par produit (stylos, textile, mugs, PLV) est dans notre article sur les <a href="/blog/delais-production-objets-publicitaires" class="text-teal-700 underline">délais de production des objets publicitaires</a>.</p>
+
+<h2>Les erreurs les plus fréquentes</h2>
+<ul class="list-disc pl-5">
+<li><strong>Oublier le temps de validation du client</strong> : un BAT qui attend une semaine une réponse décale toute la fabrication. Donnez une date limite de validation et inscrivez-la sur la frise.</li>
+<li><strong>Caler la livraison la veille</strong> : gardez au moins une semaine de marge entre la livraison du matériel et le jour J.</li>
+<li><strong>Ignorer le calendrier</strong> : août, les fêtes de fin d'année et le Nouvel An chinois ralentissent prestataires et usines.</li>
+<li><strong>Surcharger la frise</strong> : cinq à huit jalons suffisent pour un document lisible par un client ; le détail des tâches se gère dans un planning interne.</li>
+</ul>
+
 <h2>Du modèle au document prêt à partager</h2>
 <ol class="list-decimal pl-5">
 <li>Choisissez un modèle : le modèle salon professionnel fournit des intitulés d’étapes que vous pouvez adapter à votre événement.</li>
@@ -118,8 +150,22 @@ votre propre événement.
 <li>Après paiement ou validation de votre accès abonné, téléchargez votre PNG haute définition pour l’intégrer dans une présentation, un devis ou un document client.</li>
 </ol>
 <p>Le résultat est une frise de synthèse : l’export PNG est une image, sans tâches éditables ni suivi collaboratif. Les textes et les dates se modifient dans le formulaire avant l’export.</p>
+<h2>Pour aller plus loin</h2>
+<ul class="list-disc pl-5">
+<li><a href="/blog/comment-faire-un-retroplanning-evenementiel" class="text-teal-700 underline">Comment faire un rétroplanning événementiel efficace</a></li>
+<li><a href="/blog/retroplanning-salon-professionnel" class="text-teal-700 underline">Rétroplanning de salon professionnel</a></li>
+<li><a href="/blog/planifier-salons-evenements-premier-semestre-2027" class="text-teal-700 underline">Planifier les salons et événements du 1er semestre 2027</a></li>
+<li><a href="/blog/presenter-retroplanning-client-faire-valider" class="text-teal-700 underline">Présenter un rétroplanning à un client et le faire valider</a></li>
+<li><a href="/blog/retroplanning-ou-planning-classique" class="text-teal-700 underline">Rétroplanning ou planning classique : quelle méthode choisir ?</a></li>
+<li><a href="/ressources" class="text-teal-700 underline">Modèle de rétroplanning Excel gratuit</a></li>
+</ul>
 <p>Vous préparez une autre manifestation ? Retrouvez aussi les modèles <a href="{{ url_for('index', modele='association') }}" class="text-teal-700 underline">événement associatif</a> et <a href="{{ url_for('index', modele='lancement_produit') }}" class="text-teal-700 underline">lancement de produit</a>.</p>
 </div>
+
+<section class="mt-12">
+<h2 class="text-2xl font-black">Questions fréquentes</h2>
+<div class="mt-5 space-y-4">{% for faq in event_faqs %}<div class="bg-white border rounded-xl p-6"><h3 class="font-black">{{ faq.question }}</h3><p class="mt-2 text-slate-600">{{ faq.answer }}</p></div>{% endfor %}</div>
+</section>
 
 <section class="mt-10 bg-teal-700 text-white rounded-2xl p-8 text-center">
 <h2 class="text-2xl font-black">Créez votre rétroplanning événementiel en quelques minutes</h2>
