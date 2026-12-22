@@ -67,6 +67,22 @@ def _sget(obj, key, default=None):
         return default
 
 
+# Omnipub encaisse plusieurs sites sur le meme compte Stripe, et Stripe envoie
+# chaque evenement a tous les webhooks du compte. Ce repere, pose sur chaque
+# paiement, permet a chaque site de ne traiter que les siens (tshirtdumoment
+# ecrit de meme metadata.site avec son propre nom).
+SITE_STRIPE = "retroplanning.eu"
+
+
+def concerne_ce_site(session_obj):
+    metadata = _sget(session_obj, "metadata") or {}
+    site = _sget(metadata, "site")
+    if site:
+        return site == SITE_STRIPE
+    # Paiements crees juste avant l'ajout du repere : reconnus a leur "type".
+    return _sget(metadata, "type") in ("one_time", "subscription")
+
+
 # ---------------------------------------------------------------------------
 # Creation des sessions Stripe Checkout
 # ---------------------------------------------------------------------------
@@ -88,7 +104,7 @@ def create_one_time_checkout(email, success_url, cancel_url, extra_metadata=None
     exemple le token de commande locale -- permet a /success de verifier que la
     session Stripe payee correspond bien a CETTE commande, et pas de reutiliser
     un session_id d'un paiement legitime pour debloquer d'autres commandes."""
-    metadata = {"type": "one_time"}
+    metadata = {"site": SITE_STRIPE, "type": "one_time"}
     if extra_metadata:
         metadata.update(extra_metadata)
     session = stripe.checkout.Session.create(
@@ -99,6 +115,7 @@ def create_one_time_checkout(email, success_url, cancel_url, extra_metadata=None
         success_url=_with_session_id(success_url),
         cancel_url=cancel_url,
         metadata=metadata,
+        payment_intent_data={"description": f"{SITE_STRIPE} — rétroplanning à l'acte", "metadata": {"site": SITE_STRIPE}},
     )
     return session
 
@@ -115,8 +132,8 @@ def create_subscription_checkout(email, plan, success_url, cancel_url):
         line_items=[{"price": price_id, "quantity": 1}],
         success_url=_with_session_id(success_url),
         cancel_url=cancel_url,
-        metadata={"type": "subscription", "plan": plan},
-        subscription_data={"metadata": {"plan": plan}},
+        metadata={"site": SITE_STRIPE, "type": "subscription", "plan": plan},
+        subscription_data={"description": f"{SITE_STRIPE} — abonnement", "metadata": {"site": SITE_STRIPE, "plan": plan}},
     )
     return session
 
@@ -256,6 +273,8 @@ def get_or_create_customer(email, stripe_customer_id):
 
 
 def on_checkout_completed(session_obj):
+    if not concerne_ce_site(session_obj):
+        return
     email = _sget(session_obj, "customer_email") or _sget(_sget(session_obj, "customer_details", {}) or {}, "email")
     stripe_customer_id = _sget(session_obj, "customer")
     mode = _sget(session_obj, "mode")
