@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, send_file, redirect, session,
 from markupsafe import Markup
 from datetime import datetime, timezone
 from flask_sqlalchemy import SQLAlchemy
+import hashlib
 import io
 import os
 import uuid
@@ -242,11 +243,25 @@ def _obfuscate_email(email):
     return Markup("".join(f"&#{ord(c)};" for c in email))
 
 
+def _version_statique():
+    """Empreinte du CSS et du JS : leur adresse change a chaque modification, les
+    navigateurs ne gardent donc jamais une ancienne mise en forme."""
+    empreinte = hashlib.sha256()
+    for nom in ("css/tailwind.css", "js/formulaire.js"):
+        with open(os.path.join(app.static_folder, nom), "rb") as fichier:
+            empreinte.update(fichier.read())
+    return empreinte.hexdigest()[:10]
+
+
+VERSION_STATIQUE = _version_statique()
+
+
 @app.context_processor
 def inject_globals():
     contact_user, _, contact_domain = CONTACT_EMAIL.partition("@")
     return {
         "ga_id": GA_ID,
+        "version_statique": VERSION_STATIQUE,
         "contact_email": CONTACT_EMAIL,
         "contact_user": contact_user,
         "contact_domain": contact_domain,
