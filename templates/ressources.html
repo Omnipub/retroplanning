@@ -32,7 +32,7 @@ gtag('config', '{{ ga_id }}');
     {
       "@context": "https://schema.org",
       "@type": "CollectionPage",
-      "name": "Ressources gratuites pour vos rétroplannings",
+      "name": "Modèles de rétroplanning gratuits (Excel, PDF)",
       "description": "Guide complet Rétroplanning 101, modèle de rétroplanning Excel gratuit et modèles PDF à télécharger.",
       "url": "{{ site_url }}/ressources",
       "inLanguage": "fr-FR",
@@ -44,6 +44,15 @@ gtag('config', '{{ ga_id }}');
         {"@type": "DigitalDocument", "name": "Modèle de rétroplanning mariage", "encodingFormat": "application/pdf", "url": "{{ site_url }}/static/Modele-Mariage.pdf", "isAccessibleForFree": true},
         {"@type": "DigitalDocument", "name": "Modèle de rétroplanning lancement produit", "encodingFormat": "application/pdf", "url": "{{ site_url }}/static/Modele-Produit.pdf", "isAccessibleForFree": true},
         {"@type": "DigitalDocument", "name": "Modèle de rétroplanning conférence", "encodingFormat": "application/pdf", "url": "{{ site_url }}/static/Modele-Conference.pdf", "isAccessibleForFree": true}
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [{% for faq in ressources_faqs %}
+        {"@type": "Question", "name": {{ faq.question|tojson }}, "acceptedAnswer": {"@type": "Answer", "text": {{ faq.answer|tojson }}}}{% if not loop.last %},{% endif %}{% endfor %}
       ]
     }
     </script>
@@ -59,14 +68,26 @@ gtag('config', '{{ ga_id }}');
 <main class="max-w-3xl mx-auto px-5 py-14">
     <nav class="text-sm text-slate-500 mb-8"><a href="/">Accueil</a> / Ressources</nav>
 
-    <h1 class="text-4xl font-black text-slate-900">Ressources Gratuites</h1>
-    <p class="text-lg text-slate-600 mt-3">Guide complet, modèles et outils pour maîtriser le rétroplanning</p>
+    <h1 class="text-4xl font-black text-slate-900">Modèles de rétroplanning gratuits (Excel, PDF)</h1>
+    <p class="text-lg text-slate-600 mt-3">Un modèle Excel qui calcule vos dates limites, trois modèles PDF et un guide de méthode, à télécharger sans inscription.</p>
+
+    <div class="mt-10 text-slate-700 space-y-4">
+        <h2 class="text-2xl font-bold text-slate-900">Qu'est-ce qu'un modèle de rétroplanning ?</h2>
+        <p>Un modèle de rétroplanning est une trame prête à remplir qui part de la date finale de votre projet et liste, à rebours, les étapes à terminer avant cette date. Au lieu de partir d'une feuille blanche, vous reprenez les jalons classiques d'un type de projet (réservation, validation, fabrication, livraison…) et vous n'avez plus qu'à ajuster les durées et les dates.</p>
+        <h2 class="text-2xl font-bold text-slate-900 pt-2">Comment utiliser un modèle en 4 étapes</h2>
+        <ol class="list-decimal ml-6 space-y-2">
+            <li><strong>Fixez la date finale</strong> : le jour de l'événement, de la livraison ou du lancement, celle qui ne bougera pas.</li>
+            <li><strong>Gardez les étapes utiles</strong> : supprimez celles qui ne concernent pas votre projet, ajoutez les vôtres.</li>
+            <li><strong>Indiquez pour chaque étape le délai avant l'échéance</strong> (J-30, J-15…), avec une marge de sécurité sur les étapes qui dépendent d'un tiers, comme une validation client.</li>
+            <li><strong>Partagez le calendrier</strong> avec toutes les personnes concernées et vérifiez-le à chaque jalon franchi.</li>
+        </ol>
+    </div>
 
     <div class="mt-10">
         <h2 class="text-2xl font-bold text-slate-900 mb-5">📋 Guide Complet : Rétroplanning 101</h2>
         <div class="bg-white border border-slate-200 rounded-2xl p-6">
             <p class="text-slate-700 mb-4">
-                Un guide complet de 30 pages pour maîtriser la technique du rétroplanning. 
+                Un guide de 6 pages pour maîtriser la technique du rétroplanning. 
                 Contient :
             </p>
             <ul class="text-slate-700 space-y-2 ml-5 mb-6">
@@ -80,7 +101,7 @@ gtag('config', '{{ ga_id }}');
             <a href="/static/Retroplanning-101-Guide-Complet.pdf" download class="inline-block text-white font-bold py-3 px-8 rounded-full shadow transition hover:scale-105 brand-bg">
                 📥 Télécharger le Guide PDF (Gratuit)
             </a>
-            <p class="text-sm text-slate-500 mt-3">Fichier PDF • 30 pages • ~3 MB</p>
+            <p class="text-sm text-slate-500 mt-3">Fichier PDF • 6 pages</p>
         </div>
     </div>
 
@@ -111,8 +132,8 @@ gtag('config', '{{ ga_id }}');
         <div class="bg-white border border-slate-200 rounded-2xl p-6 mb-6">
             <h3 class="text-xl font-bold text-slate-900 mb-3">💍 Modèle Mariage</h3>
             <p class="text-slate-700 mb-4">
-                Pour organiser votre mariage de rêve en 3 mois, sans stress. 
-                Inclut 50+ tâches essentielles et dépendances identifiées.
+                Une trame sur 12 semaines pour organiser un mariage, avec les jalons clés
+                et une checklist détaillée semaine par semaine.
             </p>
             <div class="bg-slate-50 border-l-4 border-slate-300 p-4 mb-4 text-sm text-slate-600">
                 <strong>Timeline :</strong> T-12 semaines salle + liste invités → T-8 semaines catering → T-4 semaines invitations → T0 mariage 👰💍
@@ -126,8 +147,8 @@ gtag('config', '{{ ga_id }}');
         <div class="bg-white border border-slate-200 rounded-2xl p-6 mb-6">
             <h3 class="text-xl font-bold text-slate-900 mb-3">🚀 Modèle Lancement Produit</h3>
             <p class="text-slate-700 mb-4">
-                Lancez votre produit SaaS/app en 4 mois avec un planning militaire. 
-                Inclut tâches tech + marketing et jalons critiques.
+                Une trame sur 16 semaines pour le lancement d'un produit numérique,
+                des spécifications au lancement, avec une checklist par étape.
             </p>
             <div class="bg-slate-50 border-l-4 border-slate-300 p-4 mb-4 text-sm text-slate-600">
                 <strong>Timeline :</strong> T-16 semaines spécifications → T-12 design → T-10 dev → T-6 tests → T0 lancement 🚀
@@ -141,8 +162,8 @@ gtag('config', '{{ ga_id }}');
         <div class="bg-white border border-slate-200 rounded-2xl p-6 mb-6">
             <h3 class="text-xl font-bold text-slate-900 mb-3">🎤 Modèle Conférence/Événement</h3>
             <p class="text-slate-700 mb-4">
-                Organisez une conférence BtoB professionnelle en 4 mois, sans improviser. 
-                Inclut logistique, communication et contenu.
+                Une trame sur 16 semaines pour une conférence professionnelle :
+                lieu, intervenants, communication et logistique, avec une checklist par étape.
             </p>
             <div class="bg-slate-50 border-l-4 border-slate-300 p-4 mb-4 text-sm text-slate-600">
                 <strong>Timeline :</strong> T-16 semaines venue + budget → T-12 speakers → T-8 communication → T-4 logistique → T0 conférence 🎤
@@ -170,9 +191,36 @@ gtag('config', '{{ ga_id }}');
             </li>
             <li class="flex items-start">
                 <span class="text-green-400 mr-3">✓</span>
-                <span><strong>Résultats mesurés</strong> — 95% des projets livrés à l'heure, satisfaction client +40%</span>
+                <span><strong>Pensé pour la production</strong> — Les jalons qui ne se rattrapent pas (validation, fabrication, livraison) sont placés en premier</span>
             </li>
         </ul>
+    </div>
+
+    <div class="mt-12 text-slate-700">
+        <h2 class="text-2xl font-bold text-slate-900 mb-4">Exemples de rétroplanning par type de projet</h2>
+        <p class="mb-4">Le générateur en ligne propose aussi <a href="/modeles" class="underline font-semibold">8 modèles pré-remplis</a>, à compléter en quelques minutes et à exporter en image haute définition, à vos couleurs :</p>
+        <ul class="grid sm:grid-cols-2 gap-x-6 gap-y-2 list-disc ml-6">
+            <li>Salon professionnel : réservation du stand, design et objets publicitaires, communication, logistique</li>
+            <li>Mariage : lieu, traiteur et photographe, tenues, faire-part, plan de table</li>
+            <li>Lancement de produit : supports, presse, formation des ventes, teasing, stock</li>
+            <li>Déménagement : devis, résiliations, cartons, démarches administratives</li>
+            <li>Travaux et rénovation : devis artisans, permis, matériaux, planning des intervenants</li>
+            <li>Recrutement et onboarding : offre, entretiens, contrat, poste de travail</li>
+            <li>Association et événement caritatif : sponsors, lieu, communication, bénévoles</li>
+            <li>Soutenance de thèse ou de mémoire : plan, rédaction, relecture, mise en forme</li>
+        </ul>
+    </div>
+
+    <div class="mt-12">
+        <h2 class="text-2xl font-bold text-slate-900 mb-5">Questions fréquentes</h2>
+        <div class="space-y-4">
+            {% for faq in ressources_faqs %}
+            <div class="bg-white border border-slate-200 rounded-2xl p-6">
+                <h3 class="font-bold text-slate-900">{{ faq.question }}</h3>
+                <p class="mt-2 text-slate-600">{{ faq.answer }}</p>
+            </div>
+            {% endfor %}
+        </div>
     </div>
 
     <div class="mt-12 bg-white border border-slate-200 rounded-2xl p-6">
