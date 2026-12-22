@@ -168,3 +168,9 @@ def test_lien_client_hors_de_portee_des_gestionnaires_de_mots_de_passe(abonne):
     page = abonne.get(url).get_data(as_text=True)
     assert '<a id="lien-client" href="https://www.retroplanning.eu/p/' in page
     assert '<input id="lien-client"' not in page
+
+
+@pytest.mark.parametrize("page", ["/", "/tarifs", "/modeles", "/formulaire"])
+def test_un_abonne_retrouve_son_espace_en_haut_de_page(client, page):
+    html = client.get(page).get_data(as_text=True)
+    assert 'href="/espace"' in html[html.index("<body"):html.index("</header>")]
