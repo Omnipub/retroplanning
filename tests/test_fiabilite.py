@@ -170,3 +170,10 @@ def test_suivi_du_parcours(app_module, client):  # noqa: F811
     assert stats["sources"] == [("linkedin", 2)]
     assert etapes["Commande envoyée"] == 1 and etapes["Achat à l'acte payé"] == 1
     assert client.get("/admin/statistiques").status_code == 302
+
+
+def test_identite_legale_complete(client):  # noqa: F811
+    mentions = client.get("/mentions-legales").get_data(as_text=True)
+    for valeur in ("SARL", "45 734,71 €", "Montpellier 432 764 785", "FR01 432 764 785", "Sylvain Lombardi"):
+        assert valeur in mentions
+    assert "CM2C" in client.get("/cgv").get_data(as_text=True)

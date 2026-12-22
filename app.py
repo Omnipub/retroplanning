@@ -33,7 +33,7 @@ CONTACT_PHONE_TEL = "+33159480094"
 # Coordonnees publiques de l'editeur (page /a-propos, footer, balisage LocalBusiness).
 ENTREPRISE = {
     "nom": "Omnipub",
-    "adresse": "Parc Mermoz - 199 rue Helene Boucher",
+    "adresse": "Parc Mermoz, 199 rue Hélène Boucher",
     "cp": "34170",
     "ville": "Castelnau-le-Lez",
     "region": "Occitanie",
@@ -41,14 +41,13 @@ ENTREPRISE = {
     "telephone": "+33499136333",
     "telephone_affichage": "04 99 13 63 33",
     "siret": "432 764 785 00023",
-    # Mentions legales : a completer par l'editeur. Tant qu'une valeur vaut None,
-    # la page n'affiche pas la ligne (jamais de donnee inventee).
+    # Mentions legales : memes informations que sur tshirtdumoment.com.
     "forme_juridique": "SARL",
-    "capital": None,
-    "rcs": None,
-    "tva": None,
-    "directeur_publication": None,
-    "mediateur": None,  # nom + site du mediateur de la consommation
+    "capital": "45 734,71 €",
+    "rcs": "Montpellier 432 764 785",
+    "tva": "FR01 432 764 785",
+    "directeur_publication": "Sylvain Lombardi, gérant",
+    "mediateur": "CM2C, 49 rue de Ponthieu, 75008 Paris, téléphone 01 89 47 00 14, cm2c.net",
 }
 
 # Profils reseaux sociaux officiels de la marque (footer + schema Organization/
