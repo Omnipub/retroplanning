@@ -17,6 +17,7 @@
             <a href="/download/pdf/{{ token }}" class="block w-full bg-teal-600 text-white font-bold py-3 rounded-lg shadow-md">PDF à imprimer</a>
             <a href="/download/png/{{ token }}" class="block w-full bg-teal-600 text-white font-bold py-3 rounded-lg shadow-md">Image PNG</a>
             {% if is_subscriber %}
+            <a href="/espace" class="block w-full border border-slate-300 text-slate-800 font-bold py-3 rounded-lg">Modifier ou partager dans mon espace</a>
             <form method="POST" action="/mon-compte" class="block">
                 <input type="hidden" name="email" value="{{ order.email }}">
                 <button type="submit" class="block w-full bg-slate-200 text-slate-800 font-bold py-3 rounded-lg">

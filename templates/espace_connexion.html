@@ -1,0 +1,12 @@
+{% with titre="Mon espace abonné", chemin="/espace", noindex=true %}{% include "_page_simple_debut.html" %}{% endwith %}
+{% if message %}<p role="alert" class="text-red-600 mb-4">{{ message }}</p>{% endif %}
+{% if not attente %}
+<p>Retrouvez vos rétroplannings, modifiez-les et faites-les valider par vos clients. Entrez l'email de votre abonnement : nous vous envoyons un code, sans mot de passe.</p>
+<form method="POST" action="/espace" class="mt-6 flex flex-col sm:flex-row gap-3"><input type="email" name="email" required value="{{ email }}" aria-label="Email" placeholder="Votre email" class="flex-1 border border-slate-300 rounded-md p-3"><button class="bg-teal-600 text-white font-bold py-3 px-6 rounded-full">Recevoir un code</button></form>
+<p class="mt-6 text-sm">Pas encore abonné ? <a href="/tarifs" class="underline">Voir les formules</a></p>
+{% else %}
+<p>Un code à 6 chiffres a été envoyé à <strong>{{ email }}</strong>. Il est valable 15 minutes. Pensez à regarder vos spams.</p>
+<form method="POST" action="/espace" class="mt-6 flex flex-col sm:flex-row gap-3"><input type="hidden" name="email" value="{{ email }}"><input name="code" required maxlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code" aria-label="Code" placeholder="123456" class="flex-1 border border-slate-300 rounded-md p-3 text-xl"><button class="bg-teal-600 text-white font-bold py-3 px-6 rounded-full">Entrer</button></form>
+<form method="POST" action="/espace" class="mt-4"><input type="hidden" name="email" value="{{ email }}"><button class="underline text-sm">Renvoyer un code</button></form>
+{% endif %}
+{% include "_page_simple_fin.html" %}

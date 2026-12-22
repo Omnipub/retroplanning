@@ -237,6 +237,11 @@ def png(planning):
     return _octets(_image(planning, 3).resize((3200, 1800), Image.LANCZOS), format="PNG", dpi=(240, 240))
 
 
+def ecran(planning):
+    """Image pour une page web : sans filigrane, plus legere que le PNG final."""
+    return _octets(_image(planning, 2).resize((1600, 900), Image.LANCZOS), format="PNG")
+
+
 @functools.lru_cache(maxsize=1)
 def _filigrane():
     """Toujours identique : dessine une seule fois. Le recalculer a chaque apercu

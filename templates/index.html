@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{% if mode == "admin" %}Générer un rétroplanning | Admin{% else %}Créer un rétroplanning en ligne : dates calculées et aperçu gratuit{% endif %}</title>
+<title>{% if mode == "admin" %}Générer un rétroplanning | Admin{% elif mode == "abonne" %}{{ v.nom_evenement or "Nouveau rétroplanning" }} | Mon espace{% else %}Créer un rétroplanning en ligne : dates calculées et aperçu gratuit{% endif %}</title>
 {% if mode != "achat" %}<meta name="robots" content="noindex, nofollow">{% endif %}
 <link rel="canonical" href="{{ site_url }}/formulaire">
 <link rel="icon" href="/static/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/static/img/favicon-16x16.png"><link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png"><link rel="stylesheet" href="/static/css/tailwind.css?v={{ version_statique }}">
@@ -24,10 +24,11 @@
 <body class="bg-slate-50 text-slate-700 p-4 md:p-8">
 <div class="max-w-7xl mx-auto">
 <header class="mb-6">
-<a href="{{ '/admin/dashboard' if mode == 'admin' else '/' }}" class="text-sm font-semibold underline">← {{ "Administration" if mode == "admin" else "Accueil" }}</a>
-<h1 class="text-2xl md:text-3xl font-black text-slate-800 mt-3">{% if modele %}Rétroplanning : {{ modele.label|lower }}{% else %}Créer votre rétroplanning{% endif %}</h1>
+<a href="{{ {'admin': '/admin/dashboard', 'abonne': '/espace'}.get(mode, '/') }}" class="text-sm font-semibold underline">← {{ {"admin": "Administration", "abonne": "Mes rétroplannings"}.get(mode, "Accueil") }}</a>
+<h1 class="text-2xl md:text-3xl font-black text-slate-800 mt-3">{% if modele %}Rétroplanning : {{ modele.label|lower }}{% elif planning %}{{ v.nom_evenement }}{% elif copie %}Copie de « {{ v.nom_evenement }} »{% else %}Créer votre rétroplanning{% endif %}</h1>
 <p class="mt-1">Indiquez la date finale : les étapes se calent toutes seules, et l'aperçu se met à jour pendant la saisie.</p>
 </header>
+{% if enregistre %}<p role="status" class="mb-6 border border-teal-300 bg-teal-50 text-teal-800 rounded-lg p-4 font-semibold">Modifications enregistrées.</p>{% endif %}
 {% if erreur %}<p role="alert" class="mb-6 border border-red-300 bg-red-50 text-red-700 rounded-lg p-4 font-semibold">{{ erreur }}</p>{% endif %}
 
 <form id="formulaire" action="{{ action }}" method="POST" class="grid lg:grid-cols-2 gap-8 items-start">
@@ -82,6 +83,11 @@
 {% if mode == "admin" %}
 <label class="text-sm font-medium">Format<select name="format" class="{{ champ }}"><option value="png">PNG</option><option value="pdf">PDF</option><option value="pptx">PowerPoint</option></select></label>
 <button class="mt-4 w-full bg-teal-600 text-white font-bold py-4 rounded-full">Télécharger gratuitement</button>
+{% elif mode == "abonne" %}
+{% if not planning or actif %}<label class="flex items-start gap-3 text-sm"><input type="checkbox" name="charte" value="1" class="mt-1"><span>Mémoriser ces couleurs, ce logo et ce pied de page pour mes prochains plannings</span></label>
+<button class="mt-4 w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-4 rounded-full">{{ "Enregistrer les modifications" if planning else "Créer ce rétroplanning" }}</button>{% if planning and planning.valide_le %}<p class="text-sm text-amber-700 mt-2">Votre client a validé cette version : la modifier annule sa validation.</p>{% endif %}{% endif %}
+{% if planning %}<div class="flex flex-wrap gap-x-5 gap-y-2 mt-4 text-sm font-semibold">{% for f, n in [("pptx", "PowerPoint"), ("pdf", "PDF"), ("png", "PNG")] %}<a class="underline" href="{{ url_for('espace.telecharger', reference=planning.reference, fmt=f) }}">Télécharger le {{ n }}</a>{% endfor %}</div>
+<p class="text-xs text-slate-500 mt-2">Les fichiers correspondent à la dernière version enregistrée.</p>{% endif %}
 {% else %}
 <h2 class="text-lg font-bold text-slate-800">Recevoir mes fichiers</h2>
 <p class="text-sm mt-1">PowerPoint modifiable, PDF prêt à imprimer et image PNG, sans filigrane ni mention du site.</p>
@@ -95,12 +101,26 @@
 </section>
 </div>
 </form>
+{% if planning and actif %}
+<div id="suivi" class="grid lg:grid-cols-2 gap-8 mt-8">
+<section class="bg-white rounded-xl shadow p-5"><h2 class="text-lg font-bold text-slate-800">Faire valider par le client</h2>
+{% if planning.partage %}{% set url = site_url ~ url_for('espace.page_client', lien=planning.partage) %}
+<p class="text-sm mt-1">{% if planning.valide_le %}<strong class="text-teal-700">Validé par {{ planning.valide_par }} le {{ planning.valide_le.strftime("%d/%m/%Y") }}.</strong>{% else %}En attente de validation. Envoyez ce lien à votre client :{% endif %}</p>
+<div class="flex gap-2 mt-3"><input id="lien-client" readonly value="{{ url }}" aria-label="Lien pour le client" class="flex-1 min-w-0 border border-slate-300 rounded-md p-2 text-sm"><button type="button" onclick="var c=document.getElementById('lien-client');c.select();(navigator.clipboard?navigator.clipboard.writeText(c.value):Promise.reject()).catch(function(){document.execCommand('copy')});this.textContent='Copié'" class="bg-slate-200 font-bold px-4 rounded-full text-sm">Copier</button></div>
+<form method="POST" action="{{ url_for('espace.partage', reference=planning.reference) }}" class="mt-3"><button name="action" value="desactiver" class="underline text-sm">Désactiver ce lien</button></form>
+{% else %}<p class="text-sm mt-1">Votre client voit la frise et la liste des dates, puis valide en un clic. Vous êtes prévenu par email. La page ne mentionne pas Rétroplanning.eu.</p>
+<form method="POST" action="{{ url_for('espace.partage', reference=planning.reference) }}" class="mt-3"><button name="action" value="activer" class="bg-slate-200 text-slate-800 font-bold py-3 px-6 rounded-full">Créer le lien</button></form>{% endif %}
+</section>
+<section class="bg-white rounded-xl shadow p-5"><h2 class="text-lg font-bold text-slate-800">Rappels par email</h2><p class="text-sm mt-1">Un email vous est envoyé avant chaque étape.</p>
+<form method="POST" action="{{ url_for('espace.rappels', reference=planning.reference) }}" class="flex gap-3 mt-3"><select name="jours" aria-label="Moment du rappel" class="flex-1 border border-slate-300 rounded-md p-2">{% for j in choix_rappel %}<option value="{{ j }}" {% if j == planning.rappel_jours %}selected{% endif %}>{% if j == 0 %}Aucun rappel{% elif j == 1 %}La veille{% else %}{{ j }} jours avant{% endif %}</option>{% endfor %}</select><button class="bg-slate-200 text-slate-800 font-bold py-2 px-5 rounded-full">Enregistrer</button></form>
+<div class="flex gap-6 mt-6 text-sm"><a class="underline" href="{{ url_for('espace.copie', reference=planning.reference) }}">Dupliquer ce planning</a><form method="POST" action="{{ url_for('espace.supprimer', reference=planning.reference) }}" onsubmit="return confirm('Supprimer définitivement ce planning ?')"><button class="underline text-red-600">Supprimer</button></form></div></section>
+</div>{% endif %}
 {% if mode != "admin" %}{% include "_legal_links.html" %}{% endif %}
 </div>
 {% if mode != "admin" %}{% include "_mesure.html" %}
 <script>
 compter('formulaire'); suivre('ouverture_formulaire');
-document.getElementById('formulaire').addEventListener('submit', function () { suivre('begin_checkout', { currency: 'EUR', value: 2 }); });
+document.getElementById('formulaire').addEventListener('submit', function () { if (this.elements.cgv) suivre('begin_checkout', { currency: 'EUR', value: 2 }); });
 </script>{% endif %}
 <script src="/static/js/formulaire.js?v={{ version_statique }}"></script>
 </body>

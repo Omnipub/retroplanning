@@ -486,7 +486,7 @@ def retroplanning_evenementiel():
     return render_template("retroplanning_evenementiel.html", event_faqs=EVENT_FAQS)
 
 
-def page_formulaire(data=None, erreur=None, modele=None, **contexte):
+def page_formulaire(data=None, erreur=None, modele=None, charte=None, **contexte):
     """Le meme ecran sert au public, a l'admin et a la reprise d'une saisie."""
     if data:
         etapes = [{"label": label, "date": valeur, "jours": None} for label, valeur in data.get("steps_raw", [])]
@@ -497,6 +497,7 @@ def page_formulaire(data=None, erreur=None, modele=None, **contexte):
     else:
         etapes = []
         data = {}
+    data = {**(charte or {}), **data}
     while len(etapes) < 3:
         etapes.append({"label": "", "date": "", "jours": None})
     return render_template(
@@ -511,7 +512,15 @@ def index():
     order = get_order(request.args.get("reprendre", ""))
     if order and not order.get("paid"):
         return page_formulaire(order)
-    return page_formulaire(modele=get_template(request.args.get("modele") or ""))
+    modele = get_template(request.args.get("modele") or "")
+    from espace import abonne_actif, charte_de
+    from email_verification import verified_email
+    email = verified_email()
+    if email and abonne_actif(email):
+        # Abonne deja reconnu : pas de paiement ni de code, et sa charte est en place.
+        return page_formulaire(modele=modele, charte=charte_de(email), mode="abonne",
+                               action="/espace/nouveau", email_abonne=email)
+    return page_formulaire(modele=modele)
 
 
 _apercus = {}
@@ -658,6 +667,8 @@ def finalize_order(token, order, invoice_url=None, is_subscriber=False):
         return
     if is_subscriber:
         record_usage(order["email"])
+        from espace import creer_planning
+        creer_planning(order["email"], order)
     compter("generation_abonne" if is_subscriber else "achat")
     send_order_confirmation_email(
         order.get("email"),
@@ -996,6 +1007,7 @@ def llms_txt():
         "",
         "- À l'acte : 2,40€ TTC, un rétroplanning, exports PowerPoint, PDF et PNG immédiats.",
         "- Starter 10 : 11,88€ TTC par mois, jusqu'à 10 rétroplannings par mois.",
+        "- Les abonnements incluent un espace : plannings enregistrés et modifiables, charte mémorisée, lien de validation pour le client, rappels par email.",
         "- Illimité : 23,88€ TTC par mois, rétroplannings illimités.",
         "- Paiement sécurisé via Stripe, résiliation en libre-service à tout moment.",
         "",
@@ -1051,6 +1063,8 @@ def robots():
         "Disallow: /checkout",
         "Disallow: /success",
         "Disallow: /download",
+        "Disallow: /espace",
+        "Disallow: /p/",
         "",
         "Sitemap: " + SITE_URL + "/sitemap.xml",
         "",
@@ -1156,6 +1170,17 @@ def sitemap():
     _sitemap_cache["ts"] = now
 
     return app.response_class(content, mimetype="application/xml")
+
+
+# En fin de fichier : espace.py utilise les fonctions definies ci-dessus.
+from espace import espace_bp, taches_du_jour  # noqa: E402
+app.register_blueprint(espace_bp)
+
+
+@app.before_request
+def lancer_taches_du_jour():
+    if not app.config.get("TESTING"):
+        taches_du_jour(app)
 
 
 with app.app_context():
