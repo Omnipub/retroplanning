@@ -1,9 +1,5 @@
 from flask import Flask, render_template, request, send_file, redirect, session, url_for, abort
 from markupsafe import Markup
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch
 from datetime import datetime, timezone
 from flask_sqlalchemy import SQLAlchemy
 import io
@@ -14,7 +10,11 @@ from zoneinfo import ZoneInfo
 import re
 import unicodedata
 import urllib.parse
+import time
+from collections import deque
 from xml.sax.saxutils import escape
+
+import frise
 
 app = Flask(__name__)
 
@@ -80,7 +80,7 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db = SQLAlchemy(app)
 
 # --- Modeles sectoriels de retroplanning : voir retroplanning-templates/INTEGRATION.md ---
-from templates_secteurs import get_template, list_templates  # noqa: E402
+from templates_secteurs import etapes_modele, get_template, list_templates  # noqa: E402
 from routes_templates import templates_bp  # noqa: E402
 app.register_blueprint(templates_bp)
 # --- Stripe billing (facturation) : voir retroplanning-stripe/INTEGRATION.md ---
@@ -126,23 +126,27 @@ HOME_FAQS = [
     },
     {
         "question": "À qui s'adresse le générateur de rétroplanning ?",
-        "answer": "Il est conçu pour les agences de communication, organisateurs d'événements, imprimeurs et chefs de projet qui doivent présenter un calendrier clair à un client. Il sert aussi aux particuliers et associations pour un mariage, un déménagement, des travaux ou un événement caritatif, grâce à huit modèles pré-remplis."
+        "answer": "Il est conçu pour les agences de communication, organisateurs d'événements, imprimeurs et chefs de projet qui doivent présenter un calendrier clair à un client. Il sert aussi aux particuliers et associations pour un mariage, un déménagement, des travaux ou un événement caritatif, grâce à dix modèles pré-remplis."
     },
     {
         "question": "Faut-il créer un compte ?",
-        "answer": "Non pour un rétroplanning à l'acte : vous choisissez un modèle, saisissez vos jalons, payez 2,40 € TTC et téléchargez immédiatement le PNG. Seuls les abonnements Starter 10 et Illimité sont rattachés à votre adresse email, pour gérer l'accès et la résiliation en libre-service."
+        "answer": "Non pour un rétroplanning à l'acte : vous choisissez un modèle, saisissez vos jalons, vérifiez l'aperçu gratuit, payez 2,40 € TTC et téléchargez immédiatement vos fichiers. Seuls les abonnements Starter 10 et Illimité sont rattachés à votre adresse email, pour gérer l'accès et la résiliation en libre-service."
+    },
+    {
+        "question": "Le générateur calcule-t-il les dates à ma place ?",
+        "answer": "Oui. Indiquez la date finale : l'outil remonte le temps et propose la date limite de chaque étape à partir du délai conseillé, que vous pouvez modifier. Il évite les week-ends et les jours fériés français, et peut compter en jours ouvrés."
     },
     {
         "question": "Combien de jalons puis-je ajouter ?",
-        "answer": "Le générateur accepte jusqu'à six étapes clés avant la date finale, soit sept repères sur la frise. C'est volontaire : un rétroplanning lisible en un coup d'œil, à intégrer dans une présentation ou un devis, tient en quelques jalons décisifs plutôt qu'en une longue liste de tâches."
+        "answer": "Le générateur accepte jusqu'à douze étapes avant la date finale. Les textes ne se chevauchent jamais, même quand les dates sont rapprochées. Pour un document présenté à un client, cinq à huit jalons décisifs restent plus lisibles qu'une longue liste de tâches."
     },
     {
         "question": "Puis-je personnaliser les couleurs et les coordonnées ?",
-        "answer": "Oui. Vous choisissez une couleur principale et une couleur secondaire pour coller à votre charte graphique, et vous renseignez vos propres coordonnées (société, téléphone, email, site) en pied de page. Le rendu est en marque blanche : aucune mention de Rétroplanning.eu n'apparaît sur la frise exportée."
+        "answer": "Oui. Vous ajoutez votre logo, choisissez deux couleurs pour coller à votre charte graphique et renseignez vos propres coordonnées (société, téléphone, email, site) en pied de page. Le rendu est en marque blanche : aucune mention de Rétroplanning.eu n'apparaît sur la frise exportée."
     },
     {
         "question": "Le fichier est-il modifiable après téléchargement ?",
-        "answer": "Le téléchargement est une image PNG haute définition, prête à insérer dans PowerPoint, Keynote, un PDF ou un devis. Les cellules ne sont pas éditables après export : vérifiez vos dates et vos textes à l'écran avant de générer, ils restent modifiables jusqu'à cette étape."
+        "answer": "Oui, avec le fichier PowerPoint : chaque texte, date et forme de la diapositive reste modifiable. Vous recevez aussi un PDF prêt à imprimer et une image PNG haute définition. Un aperçu gratuit vous permet de tout vérifier avant de payer."
     },
     {
         "question": "Vais-je recevoir une facture ?",
@@ -312,33 +316,6 @@ def is_admin():
     return bool(session.get("admin"))
 
 
-def get_steps_from_form(form):
-    steps = []
-    for index in range(1, 7):
-        label = form.get(f"label{index}", "").strip()
-        date_value = form.get(f"date{index}", "").strip()
-        if label and date_value:
-            try:
-                steps.append({
-                    "label": label,
-                    "date": datetime.strptime(date_value, "%Y-%m-%d")
-                })
-            except ValueError:
-                pass
-
-    event_date = form.get("date_event", "").strip()
-    if event_date:
-        try:
-            steps.append({
-                "label": "ÉVÉNEMENT",
-                "date": datetime.strptime(event_date, "%Y-%m-%d")
-            })
-        except ValueError:
-            pass
-
-    return sorted(steps, key=lambda item: item["date"])
-
-
 HEX_COLOR = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
 
@@ -353,56 +330,88 @@ def safe_filename(value):
     return slugify(value)[:60]
 
 
-def generate_png(nom_client, nom_evenement, steps, phone, email, web, footer_societe, c_main="#3F8078", c_alt="#75A097"):
-    c_main = clean_color(c_main, "#3F8078")
-    c_alt = clean_color(c_alt, "#75A097")
-    fig = plt.figure(figsize=(16, 8))
-    ax = fig.add_axes([0, 0, 1, 1])
-    ax.set_xlim(0, 16)
-    ax.set_ylim(0, 8)
-    ax.axis("off")
+def planning_from_form(form):
+    """Saisie du formulaire, nettoyee. Sert a l'apercu, a la commande et a l'admin."""
+    def champ(nom, maxi=120):
+        return form.get(nom, "").strip()[:maxi]
 
-    ax.add_patch(plt.Rectangle((0, 6.5), 16, 1.5, color=c_main))
-    ax.text(8, 7.5, "RETROPLANNING DE PRODUCTION", ha="center", va="center", fontsize=20, color="white", fontweight="bold")
-    ax.text(8, 7.0, f"{nom_evenement} | {nom_client}", ha="center", va="center", fontsize=14, color="white", parse_math=False)
+    lignes = list(zip(form.getlist("etape_label"), form.getlist("etape_date")))
+    # Anciens noms de champs (label1, date1...) : page restee ouverte pendant une mise a jour.
+    lignes += [(form.get(f"label{i}", ""), form.get(f"date{i}", "")) for i in range(1, 7)]
+    logo = form.get("logo", "")
+    return {
+        "titre": champ("titre", 80),
+        "nom_client": champ("client"),
+        "nom_evenement": champ("evenement"),
+        "libelle_final": champ("libelle_final", 80),
+        "date_event": champ("date_event", 10),
+        "steps_raw": [
+            (label.strip()[:100], date.strip()[:10]) for label, date in lignes if label.strip() and date.strip()
+        ][:frise.MAX_ETAPES],
+        "etapes_sans_date": [label.strip()[:100] for label, date in lignes if label.strip() and not date.strip()],
+        "footer_societe": champ("footer_societe"),
+        "phone": champ("phone", 40),
+        "email_pied": champ("email_pied"),
+        "web": champ("web"),
+        "c_main": clean_color(form.get("c_main"), "#3F8078"),
+        "c_alt": clean_color(form.get("c_alt"), "#75A097"),
+        "logo": logo if frise.lire_logo(logo) else "",
+        "compte_a_rebours": form.get("compte_a_rebours") == "1",
+    }
 
-    start_date = steps[0]["date"]
-    end_date = steps[-1]["date"]
-    total_days = max((end_date - start_date).days, 1)
 
-    def get_x(date_value):
-        return 1 + 14 * ((date_value - start_date).days / total_days)
+def planning_steps(data):
+    """Etapes datees, date finale comprise et toujours en dernier."""
+    def lire(valeur):
+        try:
+            return datetime.strptime(valeur or "", "%Y-%m-%d")
+        except ValueError:
+            return None
 
-    ax.add_patch(FancyBboxPatch((1, 3.8), 14, 0.4, boxstyle="round,pad=0.1", color=c_main, alpha=0.2))
+    steps = [{"label": label, "date": lire(valeur)} for label, valeur in data.get("steps_raw", [])]
+    steps = sorted((step for step in steps if step["date"]), key=lambda step: step["date"])
+    finale = lire(data.get("date_event"))
+    if finale:
+        steps.append({"label": data.get("libelle_final") or "Jour J", "date": finale})
+    return steps
 
-    for index in range(len(steps) - 1):
-        x0 = get_x(steps[index]["date"])
-        x1 = get_x(steps[index + 1]["date"])
-        color = c_main if index % 2 == 0 else c_alt
-        ax.add_patch(plt.Rectangle((x0, 3.8), x1 - x0, 0.4, linewidth=0, facecolor=color, zorder=3))
 
-    for index, step in enumerate(steps):
-        x = get_x(step["date"])
-        top = index % 2 == 0
-        y = 5.2 if top else 2.8
-        ax.scatter(x, 4, s=200, color=c_main, zorder=5)
-        ax.plot([x, x], [4, y], color=c_main, linestyle="--", alpha=0.5)
-        ax.text(x, y + (0.2 if top else -0.2), step["label"], ha="center", va="bottom" if top else "top", fontsize=10, fontweight="bold", color="#1A1A1A", parse_math=False)
-        ax.text(
-            x, y + (0.6 if top else -0.6),
-            step["date"].strftime("%d/%m/%Y"),
-            ha="center", va="center", color="white", fontweight="bold",
-            bbox={"boxstyle": "round,pad=0.3", "facecolor": c_main, "edgecolor": "none"}
-        )
+def planning_errors(data):
+    """Ce qui empeche de produire la frise (verifie avant tout paiement)."""
+    steps = planning_steps(data)
+    if not data.get("date_event") or not steps:
+        return "Indiquez la date finale."
+    if len(steps) < 2:
+        return "Ajoutez au moins une étape avec son nom et sa date."
+    if data.get("etapes_sans_date"):
+        return f"Il manque la date de l'étape « {data['etapes_sans_date'][0]} »."
+    if steps[-2]["date"] > steps[-1]["date"]:
+        return f"L'étape « {steps[-2]['label']} » est placée après la date finale."
+    return None
 
-    footer = " | ".join(item for item in [footer_societe, phone, email, web] if item) or nom_client
-    ax.text(8, 0.5, footer, ha="center", va="center", fontsize=11, color="#1A1A1A", fontweight="bold", parse_math=False)
 
-    filename = f"retroplanning_{safe_filename(nom_client)}_{uuid.uuid4().hex[:6]}.png"
-    filepath = os.path.join("/tmp", filename)
-    plt.savefig(filepath, dpi=200, bbox_inches="tight")
-    plt.close()
-    return filepath
+def planning_visuel(data):
+    """Donnees de commande -> description attendue par frise.py."""
+    # Avant decembre 2026, l'email de la commande servait aussi de pied de page.
+    email_pied = data["email_pied"] if "email_pied" in data else data.get("email")
+    return {
+        "titre": data.get("titre") or "RÉTROPLANNING",
+        "sous_titre": " | ".join(v for v in (data.get("nom_evenement"), data.get("nom_client")) if v),
+        "etapes": planning_steps(data),
+        "pied": " | ".join(v for v in (data.get("footer_societe"), data.get("phone"), email_pied, data.get("web")) if v),
+        "c_main": clean_color(data.get("c_main"), "#3F8078"),
+        "c_alt": clean_color(data.get("c_alt"), "#75A097"),
+        "logo": data.get("logo"),
+        "compte_a_rebours": data.get("compte_a_rebours", True),
+    }
+
+
+def send_planning(data, fmt):
+    produire, mimetype = frise.FORMATS[fmt]
+    return send_file(
+        io.BytesIO(produire(planning_visuel(data))), mimetype=mimetype, as_attachment=True,
+        download_name=f"retroplanning_{safe_filename(data.get('nom_client') or data.get('nom_evenement'))}.{fmt}",
+    )
 
 
 @app.route("/")
@@ -428,7 +437,7 @@ RESSOURCES_FAQS = [
     },
     {
         "question": "Quelle différence entre le modèle Excel et le générateur en ligne ?",
-        "answer": "Le modèle Excel sert à calculer et suivre les dates limites. Le générateur en ligne de Rétroplanning.eu produit une frise visuelle en image haute définition, à vos couleurs et sans mention du site, prête à insérer dans une présentation ou un devis. Il propose 8 modèles par type de projet et ne demande pas de créer de compte pour un rétroplanning à l'acte.",
+        "answer": "Le modèle Excel sert à calculer et suivre les dates limites. Le générateur en ligne de Rétroplanning.eu calcule aussi les dates et produit une frise visuelle à vos couleurs, sans mention du site, en PowerPoint modifiable, PDF et PNG. Il propose 10 modèles par type de projet et ne demande pas de créer de compte pour un rétroplanning à l'acte.",
     },
 ]
 
@@ -453,7 +462,7 @@ EVENT_FAQS = [
     },
     {
         "question": "Quel outil utiliser pour faire un rétroplanning événementiel ?",
-        "answer": "Un tableur suffit pour calculer les dates limites : notre modèle Excel gratuit le fait automatiquement. Pour un document à présenter à un client, le générateur en ligne de Rétroplanning.eu produit une frise en image haute définition à vos couleurs, dès 2,40 € TTC et sans création de compte. Pour un projet de plusieurs dizaines de tâches, un diagramme de Gantt complète le rétroplanning.",
+        "answer": "Un tableur suffit pour calculer les dates limites : notre modèle Excel gratuit le fait automatiquement. Pour un document à présenter à un client, le générateur en ligne de Rétroplanning.eu calcule les dates et produit une frise à vos couleurs, en PowerPoint, PDF et PNG, dès 2,40 € TTC et sans création de compte. Pour un projet de plusieurs dizaines de tâches, un diagramme de Gantt complète le rétroplanning.",
     },
 ]
 
@@ -463,55 +472,72 @@ def retroplanning_evenementiel():
     return render_template("retroplanning_evenementiel.html", event_faqs=EVENT_FAQS)
 
 
+def page_formulaire(data=None, erreur=None, modele=None, **contexte):
+    """Le meme ecran sert au public, a l'admin et a la reprise d'une saisie."""
+    if data:
+        etapes = [{"label": label, "date": valeur, "jours": None} for label, valeur in data.get("steps_raw", [])]
+        etapes += [{"label": label, "date": "", "jours": None} for label in data.get("etapes_sans_date", [])]
+    elif modele:
+        etapes = etapes_modele(modele)
+        data = {"libelle_final": modele["libelle_final"]}
+    else:
+        etapes = []
+        data = {}
+    while len(etapes) < 3:
+        etapes.append({"label": "", "date": "", "jours": None})
+    return render_template(
+        "index.html", v=data, etapes=etapes, erreur=erreur, modele=modele,
+        prix=f"{PRIX_TTC:.2f}".replace(".", ","), max_etapes=frise.MAX_ETAPES,
+        **{"action": "/checkout", "mode": "achat", **contexte},
+    )
+
+
 @app.route("/formulaire")
 def index():
-    modele_slug = request.args.get("modele")
-    etapes_initiales = None
-    if modele_slug:
-        modele = get_template(modele_slug)
-        if modele:
-            # Le formulaire gere jusqu'a 6 etapes intermediaires + date evenement.
-            # On exclut "Lancement du projet" (1ere etape) et "Jour J" (derniere etape),
-            # deja couverts par les champs client/evenement/date_event. 6 est le nombre
-            # maximum d'etapes intermediaires parmi les 8 modeles (mariage en compte 6).
-            etapes_initiales = modele["etapes"][1:-1][:6]
-    return render_template(
-        "index.html",
-        prix=f"{PRIX_TTC:.2f}",
-        contact_email=CONTACT_EMAIL,
-        etapes_initiales=etapes_initiales,
-    )
+    order = get_order(request.args.get("reprendre", ""))
+    if order and not order.get("paid"):
+        return page_formulaire(order)
+    return page_formulaire(modele=get_template(request.args.get("modele") or ""))
 
 
-def order_steps(order):
-    """Etapes datees d'une commande, date finale comprise, dans l'ordre."""
-    steps = []
-    for label, date_value in order.get("steps_raw", []):
-        try:
-            steps.append({"label": label, "date": datetime.strptime(date_value, "%Y-%m-%d")})
-        except ValueError:
-            pass
-    try:
-        steps.append({"label": "ÉVÉNEMENT", "date": datetime.strptime(order.get("date_event", ""), "%Y-%m-%d")})
-    except ValueError:
-        pass
-    return sorted(steps, key=lambda item: item["date"])
+_apercus = {}
+APERCUS_PAR_MINUTE = 40
 
 
-def order_png(order):
-    return generate_png(
-        order["nom_client"], order["nom_evenement"], order_steps(order),
-        order.get("phone", ""), order.get("email", ""),
-        order.get("web", ""), order.get("footer_societe", ""),
-        order.get("c_main"), order.get("c_alt"),
-    )
+def trop_d_apercus(adresse):
+    """Limite simple, en memoire : protege le serveur d'un robot, pas d'un client."""
+    maintenant = time.time()
+    if len(_apercus) > 5000:
+        _apercus.clear()
+    recents = _apercus.setdefault(adresse, deque())
+    while recents and recents[0] < maintenant - 60:
+        recents.popleft()
+    if len(recents) >= APERCUS_PAR_MINUTE:
+        return True
+    recents.append(maintenant)
+    return False
+
+
+@app.route("/apercu", methods=["POST"])
+def apercu():
+    """Apercu gratuit et filigrane, recalcule pendant la saisie."""
+    data = planning_from_form(request.form)
+    data["etapes_sans_date"] = []
+    erreur = planning_errors(data)
+    if erreur:
+        return erreur, 422
+    if trop_d_apercus(request.headers.get("X-Forwarded-For", request.remote_addr or "").split(",")[0]):
+        return "Aperçu en pause quelques secondes.", 429
+    response = app.response_class(frise.apercu(planning_visuel(data)), mimetype="image/png")
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 def start_one_time_payment(order):
     checkout_session = create_one_time_checkout(
         email=order["email"],
         success_url=BILLING_SITE_URL + f"/success?token={order['token']}",
-        cancel_url=BILLING_SITE_URL + "/cancel",
+        cancel_url=BILLING_SITE_URL + f"/cancel?token={order['token']}",
         extra_metadata={"token": order["token"]},
     )
     return redirect(checkout_session.url, code=303)
@@ -520,39 +546,24 @@ def start_one_time_payment(order):
 @app.route("/checkout", methods=["POST"])
 def checkout():
     token = uuid.uuid4().hex
-    steps_raw = []
-
-    for index in range(1, 7):
-        label = request.form.get(f"label{index}", "").strip()
-        date_value = request.form.get(f"date{index}", "").strip()
-        if label and date_value:
-            steps_raw.append((label, date_value))
-
     email = request.form.get("email", "").strip().lower()
     order = {
+        **planning_from_form(request.form),
         "token": token,
+        "email": email,
         "paid": False,
         "access_verified": False,
-        "nom_client": request.form.get("client", "").strip(),
-        "nom_evenement": request.form.get("evenement", "").strip(),
-        "phone": request.form.get("phone", ""),
-        "email": email,
-        "web": request.form.get("web", ""),
-        "footer_societe": request.form.get("footer_societe", ""),
-        "c_main": clean_color(request.form.get("c_main"), "#3F8078"),
-        "c_alt": clean_color(request.form.get("c_alt"), "#75A097"),
-        "steps_raw": steps_raw,
-        "date_event": request.form.get("date_event", ""),
         "cgv_acceptees_le": datetime.utcnow().isoformat(timespec="seconds"),
     }
 
     # Tout ce qui empecherait de produire le visuel est refuse AVANT le paiement.
-    if request.form.get("cgv") != "oui" or "@" not in email or len(order_steps(order)) < 2:
-        return render_template(
-            "message.html", titre="Il manque une information",
-            texte="Acceptez les conditions de vente, puis indiquez votre email, la date de l'événement et au moins une étape avec son nom et sa date. Rien n'a été débité.",
-            retour=True,
-        ), 400
+    erreur = planning_errors(order)
+    if not erreur and not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+        erreur = "Indiquez l'email où recevoir votre fichier."
+    if not erreur and request.form.get("cgv") != "oui":
+        erreur = "Acceptez les conditions de vente pour continuer."
+    if erreur:
+        return page_formulaire(order, erreur=erreur), 400
 
     save_order(token, order)
     compter("commande")
@@ -636,7 +647,7 @@ def finalize_order(token, order, invoice_url=None, is_subscriber=False):
     compter("generation_abonne" if is_subscriber else "achat")
     send_order_confirmation_email(
         order.get("email"),
-        download_url=SITE_URL + url_for("download_png", token=token),
+        download_url=SITE_URL + url_for("download", fmt="png", token=token),
         invoice_url=invoice_url,
     )
 
@@ -680,29 +691,22 @@ def success():
     )
 
 
-@app.route("/download/png/<token>")
-def download_png(token):
+@app.route("/download/<any(png, pdf, pptx):fmt>/<token>")
+def download(fmt, token):
     order = get_order(token)
     if not order:
         return commande_introuvable()
     if not order.get("paid"):
         return "Acces non autorise.", 403
     # Regenere a chaque demande : rien a conserver sur le disque du serveur.
-    path = order_png(order)
-    try:
-        with open(path, "rb") as file:
-            content = io.BytesIO(file.read())
-    finally:
-        os.remove(path)
-    return send_file(
-        content, mimetype="image/png", as_attachment=True,
-        download_name=f"retroplanning_{safe_filename(order['nom_client'])}.png",
-    )
+    return send_planning(order, fmt)
 
 
 @app.route("/cancel")
 def cancel():
-    return render_template("cancel.html", contact_email=CONTACT_EMAIL)
+    order = get_order(request.args.get("token", ""))
+    reprise = url_for("index", reprendre=order["token"]) if order and not order.get("paid") else "/modeles"
+    return render_template("cancel.html", reprise=reprise)
 
 
 PARIS_TZ = ZoneInfo("Europe/Paris")
@@ -790,25 +794,14 @@ def admin_statistiques():
 def admin_generate():
     if not is_admin():
         return redirect(url_for("admin_login"))
-
     if request.method == "POST":
-        steps = get_steps_from_form(request.form)
-        if len(steps) < 2:
-            return "Il faut au moins une étape et la date événement.", 400
-        file_path = generate_png(
-            request.form.get("client", "CLIENT"),
-            request.form.get("evenement", "ÉVÉNEMENT"),
-            steps,
-            request.form.get("phone", ""),
-            request.form.get("email", ""),
-            request.form.get("web", ""),
-            request.form.get("footer_societe", ""),
-            request.form.get("c_main", "#3F8078"),
-            request.form.get("c_alt", "#75A097")
-        )
-        return send_file(file_path, as_attachment=True)
-
-    return render_template("admin_generate.html")
+        data = planning_from_form(request.form)
+        erreur = planning_errors(data)
+        if erreur:
+            return page_formulaire(data, erreur=erreur, action="/admin/generate", mode="admin"), 400
+        fmt = request.form.get("format", "png")
+        return send_planning(data, fmt if fmt in frise.FORMATS else "png")
+    return page_formulaire(action="/admin/generate", mode="admin")
 
 
 @app.route("/admin/blog")
@@ -969,8 +962,8 @@ def llms_txt():
         "",
         "> Générateur en ligne de rétroplannings événementiels et de production. "
         "L'utilisateur renseigne des jalons clés et une date d'échéance ; l'outil "
-        "calcule et génère une frise chronologique visuelle, personnalisable aux "
-        "couleurs de sa charte graphique et exportable en PNG haute définition.",
+        "calcule les dates à rebours (jours ouvrés et fériés français compris) et génère une "
+        "frise à ses couleurs et avec son logo. Aperçu gratuit, export PowerPoint modifiable, PDF et PNG.",
         "",
         "Rétroplanning.eu s'adresse aux agences de communication, organisateurs "
         "d'événements, chefs de projet et particuliers qui doivent visualiser les "
@@ -983,11 +976,11 @@ def llms_txt():
         "- Choix d'un modèle pré-rempli par type de projet, ou démarrage à vide, sur /modeles.",
         "- Saisie du client, de l'événement, des étapes clés avec leurs dates, des "
         "couleurs et du pied de page sur /formulaire.",
-        "- Génération immédiate d'un export PNG haute résolution.",
+        "- Aperçu gratuit avec filigrane, puis export immédiat en PowerPoint modifiable, PDF et PNG.",
         "",
         "## Tarifs",
         "",
-        "- À l'acte : 2,40€ TTC, un rétroplanning, export PNG immédiat.",
+        "- À l'acte : 2,40€ TTC, un rétroplanning, exports PowerPoint, PDF et PNG immédiats.",
         "- Starter 10 : 11,88€ TTC par mois, jusqu'à 10 rétroplannings par mois.",
         "- Illimité : 23,88€ TTC par mois, rétroplannings illimités.",
         "- Paiement sécurisé via Stripe, résiliation en libre-service à tout moment.",

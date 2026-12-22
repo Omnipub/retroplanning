@@ -10,9 +10,9 @@
 <body class="p-8 bg-slate-50">
     <div class="max-w-xl mx-auto text-center bg-white rounded-xl shadow p-10 mt-10">
         <h1 class="text-2xl font-bold text-red-500 mb-4">Paiement annulé</h1>
-        <p class="text-slate-500 mb-6">Aucun montant n'a été débité. Vous pouvez réessayer quand vous le souhaitez.</p>
-        <a href="/" class="bg-teal-600 text-white font-bold py-3 px-8 rounded-full hover:bg-teal-700">
-            ↩️ Retour au formulaire
+        <p class="text-slate-500 mb-6">Aucun montant n'a été débité. Votre saisie est conservée : vous pouvez la reprendre.</p>
+        <a href="{{ reprise }}" class="bg-teal-600 text-white font-bold py-3 px-8 rounded-full hover:bg-teal-700">
+            Reprendre ma saisie
         </a>
     </div>
 {% include "_legal_links.html" %}

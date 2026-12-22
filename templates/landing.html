@@ -8,9 +8,9 @@
     <meta name="google-site-verification" content="ZAvgtMaHQpk0rB6eFn7jSpq2Hd7Lw7bvHDbAuo7J50E">
     <meta name="msvalidate.01" content="7E171C1FF95FE148071F4483ECFD60F2">
 
-    <title>Rétroplanning en ligne sans compte : frise PNG HD | Retroplanning.eu</title>
+    <title>Rétroplanning en ligne sans compte : dates calculées, aperçu gratuit</title>
 
-    <meta name="description" content="Créez un rétroplanning en ligne sans compte : 8 modèles par secteur, vos couleurs, export PNG HD en marque blanche dès 2,40 € TTC.">
+    <meta name="description" content="Créez un rétroplanning en ligne sans compte : dates calculées à rebours, aperçu gratuit, export PowerPoint, PDF et PNG en marque blanche dès 2,40 € TTC.">
 
 
     <meta name="robots" content="index, follow">  
@@ -19,7 +19,7 @@
     <link rel="canonical" href="https://www.retroplanning.eu/">
 
     <!-- Open Graph / X : image hebergee sur le domaine -->
-    {% with og_title="Rétroplanning en ligne : créez une frise prête à partager", og_description="Générez un rétroplanning événementiel ou de production personnalisé à vos couleurs, exporté en PNG HD, prêt pour vos présentations et devis.", og_url=site_url ~ '/' %}{% include "_social_meta.html" %}{% endwith %}
+    {% with og_title="Rétroplanning en ligne : créez une frise prête à partager", og_description="Générez un rétroplanning événementiel ou de production personnalisé à vos couleurs, exporté en PowerPoint, PDF et PNG, prêt pour vos présentations et devis.", og_url=site_url ~ '/' %}{% include "_social_meta.html" %}{% endwith %}
 
     <link rel="icon" href="/static/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/static/img/favicon-16x16.png"><link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png"><link rel="stylesheet" href="/static/css/tailwind.css">
 
@@ -35,7 +35,7 @@
           "name": "Rétroplanning.eu",
           "url": "{{ site_url }}/",
           "logo": {"@type": "ImageObject", "url": "{{ site_url }}/static/img/icon-512.png", "width": 512, "height": 512},
-          "description": "Générateur en ligne de rétroplannings événementiels et de production, exportés en PNG haute définition aux couleurs de l'utilisateur.",
+          "description": "Générateur en ligne de rétroplannings événementiels et de production, exportés en PowerPoint, PDF et PNG aux couleurs de l'utilisateur.",
           "email": {{ contact_email|tojson }},
           "contactPoint": {
             "@type": "ContactPoint",
@@ -74,14 +74,14 @@
           "@id": "{{ site_url }}/#app",
           "name": "Rétroplanning.eu",
           "url": "{{ site_url }}/",
-          "description": "Générateur de rétroplanning en ligne : saisissez jusqu'à six jalons et une date finale, personnalisez les couleurs et le pied de page, puis exportez une frise chronologique en PNG haute définition. Sans logiciel à installer, avec des modèles par type de projet.",
+          "description": "Générateur de rétroplanning en ligne : saisissez une date finale et jusqu'à douze jalons, les dates se calculent à rebours, personnalisez les couleurs et le pied de page, puis exportez une frise chronologique en PNG haute définition. Sans logiciel à installer, avec des modèles par type de projet.",
           "applicationCategory": "BusinessApplication",
           "operatingSystem": "Web",
           "inLanguage": "fr-FR",
           "image": "{{ site_url }}/static/img/og-retroplanning.png",
           "publisher": {"@id": "{{ site_url }}/#organization"},
           "offers": [
-            {"@type": "Offer", "name": "À l'acte", "description": "1 rétroplanning, export PNG HD immédiat", "price": "2.40", "priceCurrency": "EUR", "url": "{{ site_url }}/tarifs", "availability": "https://schema.org/InStock"},
+            {"@type": "Offer", "name": "À l'acte", "description": "1 rétroplanning, fichiers PowerPoint, PDF et PNG", "price": "2.40", "priceCurrency": "EUR", "url": "{{ site_url }}/tarifs", "availability": "https://schema.org/InStock"},
             {"@type": "Offer", "name": "Starter 10", "description": "10 rétroplannings par mois, résiliable à tout moment", "price": "11.88", "priceCurrency": "EUR", "url": "{{ site_url }}/tarifs", "availability": "https://schema.org/InStock",
              "priceSpecification": {"@type": "UnitPriceSpecification", "price": "11.88", "priceCurrency": "EUR", "unitCode": "MON", "valueAddedTaxIncluded": true}},
             {"@type": "Offer", "name": "Illimité", "description": "Rétroplannings illimités, résiliable à tout moment", "price": "23.88", "priceCurrency": "EUR", "url": "{{ site_url }}/tarifs", "availability": "https://schema.org/InStock",
@@ -149,8 +149,8 @@
 
             <p class="text-lg md:text-xl text-slate-600 mb-10 max-w-3xl mx-auto leading-relaxed">
                 Présentez les étapes de votre projet à votre client ou à votre équipe.
-                Renseignez vos dates, personnalisez vos couleurs et obtenez une frise
-                en PNG haute définition, prête à intégrer dans vos présentations et devis.
+                Indiquez la date finale : les étapes se calculent à rebours, week-ends et jours
+                fériés évités. L'aperçu est gratuit, l'export se fait en PowerPoint, PDF et PNG.
             </p>
 
             <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -172,7 +172,7 @@
             </p>
 
             <p class="mt-4 text-sm text-slate-500">
-                Jusqu’à 6 étapes clés + la date finale · Couleurs et coordonnées personnalisables
+                Aperçu gratuit avant de payer · Jusqu’à 12 étapes · Votre logo et vos couleurs
             </p>
 
             <figure id="exemple-retroplanning" class="mt-10 bg-white rounded-2xl border border-slate-200 overflow-hidden">
@@ -180,13 +180,13 @@
                    aria-label="Ouvrir l’exemple de rétroplanning en haute définition">
                     <img src="{{ url_for('static', filename='img/exemple-retroplanning.webp') }}"
                          alt="Exemple de rétroplanning d’un salon professionnel : réservation du stand le 1er octobre, validation du BAT le 16 octobre, fabrication le 2 novembre, livraison le 20 novembre et événement le 1er décembre 2026."
-                         width="1440" height="728" fetchpriority="high"
+                         width="1440" height="810" fetchpriority="high"
                          style="display:block;width:100%;height:auto;">
                 </a>
                 <figcaption class="p-6 text-sm text-slate-600">
                     Exemple produit avec notre générateur. Cliquez pour voir le PNG en grand.
-                    Les dates et les textes sont saisis par vos soins, puis modifiables avant export.
-                    Le fichier téléchargé est une image PNG, sans cellules ni tâches éditables.
+                    Les dates proposées se modifient librement avant l’export, et la version
+                    PowerPoint reste modifiable ensuite.
                 </figcaption>
             </figure>
 
@@ -211,7 +211,7 @@
     <h2 class="text-xl font-semibold mb-1 brand-text">À l'acte</h2>
     <p class="text-3xl font-bold text-slate-800 mb-1">2,00€ <span class="text-sm font-normal text-slate-500">HT</span></p>
     <p class="text-sm text-slate-500 mb-1">Soit 2,40 € TTC</p>
-    <p class="text-sm text-slate-500 mb-4">1 rétroplanning, export PNG HD immédiat</p>
+    <p class="text-sm text-slate-500 mb-4">1 rétroplanning, fichiers PowerPoint, PDF et PNG</p>
     <a href="/modeles"
        class="mt-auto block text-center w-full text-white font-bold py-3 rounded-full shadow transition hover:scale-105 brand-bg">
       Créer mon rétroplanning
@@ -280,7 +280,7 @@
             <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100">  
                 <h2 class="text-xl font-bold mb-3">Format professionnel</h2>  
                 <p class="text-slate-600">  
-                    Export PNG haute résolution parfait pour vos slides PowerPoint, PDF ou devis clients.  
+                    Diapositive PowerPoint modifiable, PDF prêt à imprimer et image PNG pour vos devis.  
                 </p>  
             </div>
 
@@ -318,7 +318,7 @@
                     </p>
                 </a>
 
-                <a href="/modeles"
+                <a href="{{ url_for('index', modele='communication') }}"
                    class="block bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:border-teal-300 hover:shadow-md transition">
                     <span class="text-3xl">📣</span>
                     <h3 class="font-bold text-slate-900 mt-3 mb-2">Rétroplanning communication</h3>
@@ -371,17 +371,17 @@
 
                 <p>
                     Concrètement, la création d'un rétroplanning se fait en trois étapes : vous choisissez un
-                    modèle adapté à votre projet (ou partez d'une page vierge), vous renseignez vos jalons clés
-                    avec leurs dates, puis vous personnalisez les couleurs et le pied de page avant d'exporter
-                    la frise chronologique en PNG haute résolution — prête à intégrer dans une présentation,
+                    modèle adapté à votre projet (ou partez d'une page vierge), vous indiquez la date
+                    finale et ajustez les dates proposées, puis vous personnalisez le logo et les couleurs avant d'exporter
+                    la frise chronologique en PowerPoint, PDF ou PNG — prête à intégrer dans une présentation,
                     un devis ou un brief interne, sans logiciel de mise en page à installer.
                 </p>
 
                 <p>
-                    Le générateur propose des modèles de rétroplanning pré-remplis pour huit types de projets
+                    Le générateur propose des modèles de rétroplanning pré-remplis pour dix types de projets
                     courants : mariage, salon professionnel, lancement de produit, déménagement, travaux et
                     rénovation, recrutement, événement associatif ou caritatif, et soutenance de thèse ou de
-                    mémoire. Chaque modèle propose des étapes clés déjà en place, entièrement modifiables,
+                    mémoire, campagne de communication et commande d'objets publicitaires. Chaque modèle propose des étapes clés déjà en place, entièrement modifiables,
                     pour démarrer plus vite qu'avec une page blanche.
                 </p>
 

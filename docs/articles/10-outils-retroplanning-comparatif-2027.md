@@ -70,16 +70,16 @@ Pour qui : la phase de cadrage, avant de mettre le planning au propre.
 
 ## Les générateurs de rétroplanning dédiés
 
-Un générateur comme Rétroplanning.eu fait une seule chose : transformer une date finale et quelques jalons en une frise prête à partager. Vous choisissez un modèle parmi huit types de projet, saisissez vos dates, réglez vos couleurs et vos coordonnées, puis téléchargez une image PNG haute définition en marque blanche.
+Un générateur comme Rétroplanning.eu fait une seule chose : transformer une date finale et quelques jalons en une frise prête à partager. Vous choisissez un modèle parmi dix types de projet, indiquez la date finale, ajustez les dates calculées à rebours, réglez vos couleurs et vos coordonnées, puis téléchargez la frise en PowerPoint modifiable, PDF et PNG, en marque blanche.
 
 Ses forces : un visuel propre en quelques minutes, sans compétence graphique, à partir de 2,40 € TTC à l'acte et sans création de compte.
-Ses limites : six étapes au maximum avant la date finale, une image non modifiable après export, pas de suivi collaboratif.
+Ses limites : douze étapes au maximum avant la date finale, pas de dépendances entre les tâches ni de suivi collaboratif au quotidien.
 Pour qui : les agences, organisateurs et chefs de projet qui doivent présenter un calendrier à un client.
 
 ## Tableau récapitulatif
 
 ### Calculer les dates limites
-Tableur : oui. Gestion de projet : oui. Présentation : non. Tableau blanc : non. Générateur dédié : vous saisissez les dates de chaque jalon.
+Tableur : oui. Gestion de projet : oui. Présentation : non. Tableau blanc : non. Générateur dédié : oui, à partir de la date finale et du délai de chaque étape.
 
 ### Piloter une équipe
 Tableur : partiellement. Gestion de projet : oui. Présentation : non. Tableau blanc : en atelier. Générateur dédié : non.

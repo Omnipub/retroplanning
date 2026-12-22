@@ -109,7 +109,7 @@ Q2 : Combien d'étapes mettre dans un rétroplanning ?
 R2 : Cinq à huit jalons en général. Ce sont les étapes qui conditionnent la suite, comme une réservation, une validation ou un lancement de fabrication. Les tâches plus fines se suivent dans une liste ou un planning interne.
 
 Q3 : Existe-t-il des modèles de rétroplanning prêts à l'emploi ?
-R3 : Oui. Rétroplanning.eu propose huit modèles par type de projet dans son générateur en ligne, ainsi qu'un modèle Excel et trois modèles PDF gratuits sur sa page Ressources.
+R3 : Oui. Rétroplanning.eu propose dix modèles par type de projet dans son générateur en ligne, ainsi qu'un modèle Excel et trois modèles PDF gratuits sur sa page Ressources.
 ```
 
 Liens internes : guide mariage → /blog/retroplanning-mariage-guide-complet ; modèles → /modeles ; Excel → /ressources.

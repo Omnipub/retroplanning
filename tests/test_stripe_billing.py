@@ -404,8 +404,7 @@ class TestSubscriberConfirmationQuota:
         email = "refresh.quota@example.com"
         _make_active_subscriber(app_module, email, plan=plan)
 
-        with patch("app.generate_png", return_value="/tmp/test-retroplanning.png"), \
-             patch("app.send_order_confirmation_email") as mock_confirm:
+        with patch("app.send_order_confirmation_email") as mock_confirm:
             for expected_count in (1, 2):
                 response = client.post("/checkout", data=_checkout_payload(email))
                 token = parse_qs(urlparse(response.headers["Location"]).query)["token"][0]
@@ -565,7 +564,7 @@ class TestSubscriberEmailVerification:
             "/verifier", data={"token": token, "code": code}, follow_redirects=True
         )
         assert response.status_code == 200
-        assert "Télécharger mon Rétroplanning" in response.get_data(as_text=True)
+        assert "PowerPoint modifiable" in response.get_data(as_text=True)
 
         with app_module.app.app_context():
             order = app_module.get_order(token)

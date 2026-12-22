@@ -34,16 +34,19 @@ def send_order_confirmation_email(email, download_url, invoice_url=None):
 
     # Confirmation exigee pour un contenu numerique fourni immediatement.
     waiver_line = (
-        "<p style=\"font-size:12px;color:#64748b;\">Vous avez demandé la fourniture immédiate de ce fichier "
-        "numérique et reconnu perdre votre droit de rétractation (article L221-28 du Code de la consommation). "
+        "<p style=\"font-size:12px;color:#64748b;\">Vous avez demandé la fourniture immédiate de ces fichiers "
+        "numériques et reconnu perdre votre droit de rétractation (article L221-28 du Code de la consommation). "
         "Conditions de vente : https://www.retroplanning.eu/cgv</p>"
         if invoice_url else ""
     )
 
     html = (
         "<p>Merci pour votre commande sur Rétroplanning.eu !</p>"
-        f'<p><a href="{download_url}" style="font-weight:bold;">Télécharger mon rétroplanning (PNG)</a></p>'
-        "<p>Ce lien reste valable 12 mois.</p>"
+        "<p>Télécharger mon rétroplanning : "
+        f'<a href="{download_url.replace("/png/", "/pptx/")}"><strong>PowerPoint modifiable</strong></a> · '
+        f'<a href="{download_url.replace("/png/", "/pdf/")}"><strong>PDF</strong></a> · '
+        f'<a href="{download_url}"><strong>PNG</strong></a></p>'
+        "<p>Ces liens restent valables 12 mois.</p>"
         f"{invoice_line}"
         f"{waiver_line}"
         "<p>Une question ? Répondez simplement à cet email, nous vous répondrons rapidement.</p>"
