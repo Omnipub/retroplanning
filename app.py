@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, send_file, redirect, session,
 from markupsafe import Markup
 from datetime import datetime, timezone
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy.exc import IntegrityError, OperationalError, ProgrammingError
 import hashlib
 import io
 import os
@@ -1183,8 +1184,22 @@ def lancer_taches_du_jour():
         taches_du_jour(app)
 
 
+def creer_tables(essais=5):
+    """Plusieurs processus demarrent en meme temps : si un autre cree une table au meme
+    moment, on recommence au lieu d'empecher le site de demarrer."""
+    for essai in range(1, essais + 1):
+        try:
+            db.create_all()
+            return
+        except (IntegrityError, OperationalError, ProgrammingError):
+            db.session.remove()
+            if essai == essais:
+                raise
+            time.sleep(0.3 * essai)
+
+
 with app.app_context():
-    db.create_all()
+    creer_tables()
 
 
 if __name__ == "__main__":

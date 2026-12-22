@@ -1,6 +1,7 @@
 # routes_legal.py
 # Pages legales et demande de resiliation en ligne.
 
+import os
 import re
 from html import escape
 
@@ -12,8 +13,13 @@ legal_bp = Blueprint("legal", __name__)
 
 LEGAL_LAST_UPDATE = "22 décembre 2026"
 
-# A mettre a jour en meme temps que le changement d'hebergeur (VPS OVH prevu).
-HEBERGEUR = {
+OVH = {
+    "nom": "OVH SAS",
+    "adresse": "2 rue Kellermann, 59100 Roubaix, France",
+    "telephone": "1007",
+    "site": "https://www.ovhcloud.com",
+}
+RENDER = {
     "nom": "Render Services, Inc.",
     "adresse": "525 Brannan Street, Suite 300, San Francisco, CA 94107, États-Unis",
     "telephone": None,
@@ -21,9 +27,15 @@ HEBERGEUR = {
 }
 
 
+# Render definit la variable RENDER sur ses serveurs : la mention reste juste pendant le
+# demenagement, quel que soit le serveur qui repond.
+def hebergeur():
+    return RENDER if os.environ.get("RENDER") else OVH
+
+
 @legal_bp.app_context_processor
 def inject_legal():
-    return {"hebergeur": HEBERGEUR, "legal_last_update": LEGAL_LAST_UPDATE}
+    return {"hebergeur": hebergeur(), "legal_last_update": LEGAL_LAST_UPDATE}
 
 
 @legal_bp.route("/mentions-legales")
