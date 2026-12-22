@@ -125,3 +125,12 @@ def test_ancienne_commande_toujours_telechargeable(app_module, client):  # noqa:
 @pytest.mark.parametrize("page", ["/", "/formulaire", "/cgv", "/blog", "/admin"])
 def test_feuille_de_style_versionnee(app_module, client, page):  # noqa: F811
     assert f"tailwind.css?v={app_module.VERSION_STATIQUE}" in client.get(page).get_data(as_text=True)
+
+
+def test_filigrane_dessine_une_seule_fois_et_toujours_present():
+    planning = _planning([30, 10])
+    premier = frise.apercu(planning)
+    assert frise._filigrane() is frise._filigrane()
+    assert frise.apercu(planning) == premier
+    nu = frise._image(planning, 1).resize((1200, 675), Image.LANCZOS)
+    assert Image.open(io.BytesIO(premier)).tobytes() != nu.tobytes()

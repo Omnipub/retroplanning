@@ -125,6 +125,7 @@
   function actualiser() { clearTimeout(minuterie); minuterie = setTimeout(charger, 600); }
   function charger() {
     var n = ++demande;
+    if (finale.value) etat.textContent = 'Mise à jour de l\'aperçu…';
     fetch('/apercu', { method: 'POST', body: new FormData(form) }).then(function (r) {
       return r.ok ? r.blob() : r.text().then(function (t) { throw new Error(r.status === 422 || r.status === 429 ? t : ''); });
     }).then(function (b) {
