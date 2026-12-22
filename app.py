@@ -407,9 +407,25 @@ def a_propos():
     return render_template("a_propos.html")
 
 
+RESSOURCES_FAQS = [
+    {
+        "question": "Où trouver un modèle de rétroplanning gratuit ?",
+        "answer": "Sur cette page : un modèle Excel qui calcule automatiquement les dates limites à partir de la date finale, trois modèles PDF (mariage, lancement de produit, conférence) et le guide Rétroplanning 101. Tous se téléchargent gratuitement, sans inscription.",
+    },
+    {
+        "question": "Comment faire un rétroplanning sur Excel ?",
+        "answer": "Saisissez la date finale dans une cellule, puis listez vos étapes avec, pour chacune, le nombre de jours avant l'échéance. Une formule qui soustrait ce nombre de la date finale donne la date limite de chaque étape. Le modèle Excel à télécharger ici fait ce calcul et colore les lignes à 7 jours de l'échéance ou une fois la date dépassée.",
+    },
+    {
+        "question": "Quelle différence entre le modèle Excel et le générateur en ligne ?",
+        "answer": "Le modèle Excel sert à calculer et suivre les dates limites. Le générateur en ligne de Rétroplanning.eu produit une frise visuelle en image haute définition, à vos couleurs et sans mention du site, prête à insérer dans une présentation ou un devis. Il propose 8 modèles par type de projet et ne demande pas de créer de compte pour un rétroplanning à l'acte.",
+    },
+]
+
+
 @app.route("/ressources")
 def ressources():
-    return render_template("ressources.html")
+    return render_template("ressources.html", ressources_faqs=RESSOURCES_FAQS)
 
 
 @app.route("/retroplanning-evenementiel")
@@ -729,7 +745,7 @@ def save_article_from_form(article):
     article.meta_description = request.form.get("meta_description", "").strip() or article.extrait
 
     faqs = []
-    for index in range(1, 4):
+    for index in range(1, 6):
         question = request.form.get(f"faq_q{index}", "").strip()
         answer = request.form.get(f"faq_a{index}", "").strip()
         if question and answer:
@@ -948,11 +964,11 @@ def robots():
 
 
 STATIC_PAGES_LASTMOD = {
-    "/": "2026-10-20",
+    "/": "2026-12-22",
     "/retroplanning-evenementiel": "2026-10-20",
-    "/modeles": "2026-10-20",
+    "/modeles": "2026-12-22",
     "/tarifs": "2026-10-20",
-    "/ressources": "2026-10-20",
+    "/ressources": "2026-12-22",
     "/a-propos": "2026-10-20",
 }
 
